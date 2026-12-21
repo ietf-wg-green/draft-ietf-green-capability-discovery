@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="en" class="Internet-Draft">
+<head>
+<meta charset="utf-8">
+<meta content="Common,Latin" name="scripts">
+<meta content="initial-scale=1.0" name="viewport">
+<title>A YANG Data Model for Power State Capability Discovery</title>
+<meta content="Benoit Claise" name="author">
+<meta content="Nils Warnke" name="author">
+<meta content="Reshad Rahman" name="author">
+<meta content="Gen Chen" name="author">
+<meta content="Gary Woodward" name="author">
+<meta content="
+       This document defines a YANG data model that augments the system
+capabilities model of RFC 9196 to allow a network element to advertise,
+per hardware Component, the set of Power States that the Component
+supports, together with a static characterization of each such state:
+the expected and maximum Power the Component draws in it, and the time
+to enter and exit it, as well as the range of Power Cap limits the
+Component accepts. 
+       This capability model complements the operational Power and Energy data
+model defined in the Power and Energy YANG module, which reports the
+current Power State and the measured Power of a Component, but not which
+Power States are available, how much Power each draws, or how long
+transitions between them take. It is anchored to the hardware inventory
+of RFC 8348 and, because it is static, may be provided at implementation
+time as YANG instance data per RFC 9195 so that an Energy Management
+System can learn a platform's Power State capabilities before the
+equipment is deployed or even powered on. 
+    " name="description">
+<meta content="xml2rfc 3.35.0" name="generator">
+<meta content="energy efficiency" name="keyword">
+<meta content="power state" name="keyword">
+<meta content="capability discovery" name="keyword">
+<meta content="YANG" name="keyword">
+<meta content="draft-ietf-green-capability-discovery-latest" name="ietf.draft">
+<!-- Generator version information:
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
+    google-i18n-address 3.1.1
+    intervaltree 3.2.1
+    Jinja2 3.1.6
+    lxml 6.2.1
+    natsort 8.4.0
+    platformdirs 4.14.9
+    pycountry 24.6.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
+-->
+<link href="draft-ietf-green-capability-discovery.xml" rel="alternate" type="application/rfc+xml">
+<link href="#copyright" rel="license">
+<style type="text/css">@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Italic'), local('Lora-Italic'), url('https://martinthomson.github.io/rfc-css/fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Lora Regular'), local('Lora-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/lora-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-cyrillic.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-vietnamese.woff2') format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Lora Bold'), local('Lora-Bold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-bold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Lora SemiBold'), local('Lora-SemiBold'), url('https://martinthomson.github.io/rfc-css/fonts/lora-semibold-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Oxygen Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Oxygen Mono'), local('OxygenMono-Regular'), url('https://martinthomson.github.io/rfc-css/fonts/oxygenmono-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: italic;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-greek.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Semi Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  src: url('https://martinthomson.github.io/rfc-css/fonts/sofiasanssemicondensed-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+  --background-color: #fff;
+  --text-color: #222;
+  --title-color: #191919;
+  --link-color: #2a6496;
+  --highlight-color: #f9f9f9;
+  --line-color: #eee;
+  --pilcrow-weak: #ddd;
+  --pilcrow-strong: #bbb;
+  --small-font-size: 14.5px;
+  --font-mono: 'Oxygen Mono', monospace;
+  --font-title: "Sofia Sans Semi Condensed", sans-serif;
+  scrollbar-color: #bbb #eee;
+}
+body {
+  max-width: 600px;
+  margin: 75px auto;
+  padding: 0 5px;
+  color: var(--text-color);
+  background-color: var(--background-color);
+  font: 16px/22px "Lora", serif;
+  scroll-behavior: smooth;
+}
+
+.ears {
+  display: none;
+}
+
+/* headings */
+section {
+  clear: both;
+}
+.section-number {
+  padding-right: 0.5em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+  font-weight: 680;
+  margin: 0.8em 0 0.3em;
+  font-size-adjust: 0.5;
+  color: var(--title-color);
+}
+h1 {
+  &#title {
+    font-size: 32px;
+    line-height: 40px;
+    clear: both;
+    margin: 1.5em 0 0.2em;
+  }
+  &#rfcnum {
+    margin: 1.5em 0 0.2em;
+    & + h1#title {
+      margin: 0.2em 0;
+    }
+  }
+}
+
+h1, h2, h3 {
+  font-size: 22px;
+  line-height: 27px;
+}
+h4, h5, h6 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* general structure */
+.author {
+  padding-bottom: 0.3em;
+  vertical-align: top;
+}
+#abstract+p {
+  font-size: 18px;
+  line-height: 24px;
+  & code, & samp, & tt {
+    font-size: 16px;
+    line-height: 0;
+  }
+}
+
+p {
+  padding: 0;
+  margin: 0.5em 0;
+  text-align: left;
+}
+div {
+  margin: 0;
+}
+.alignRight {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    margin: 0;
+    float: right;
+    clear: both;
+  }
+  & > *:nth-child(2) {
+    clear: both;
+    display: block;
+    border: none;
+  }
+}
+svg {
+  display: block;
+  /* font-family isn't space-separated, but =~ will have to do */
+  &[font-family~="monospace" i], & [font-family~="monospace" i] {
+    font-family: var(--font-mono);
+  }
+}
+.alignCenter {
+  margin: 1em 0;
+  &.art-text {
+    background-color: var(--highlight-color);
+    border: 1px solid var(--line-color);
+    border-radius: 3px;
+    padding: 0.5em 1em 0;
+    margin-bottom: 0.5em;
+    & pre {
+      padding: 0;
+      width: auto;
+    }
+  }
+  & > *:first-child {
+    border: none;
+    /* this isn't optimal, but it's an existence proof.  PrinceXML doesn't
+       support flexbox yet.
+    */
+    display: table;
+    margin: 0 auto;
+  }
+}
+
+/* lists */
+ol, ul {
+  padding: 0;
+  margin: 0 0 0.5em 2em;
+  & :is(ol, ul) {
+    margin-left: 1em;
+  }
+}
+li {
+  margin: 0 0 0.25em 0;
+}
+ul.empty, .ulEmpty {
+  list-style-type: none;
+  & li {
+    margin-top: 0.5em;
+  }
+}
+:is(ul, ol).compact, .ulCompact, .olCompact {
+  margin: 0 0 0 2em;
+  & li {
+    margin: 0;
+    & :first-child { margin-top: 0; }
+    & :last-child { margin-bottom: 0; }
+  }
+}
+
+/* definition lists */
+dl {
+  clear: left;
+  --indent: 3ch;
+  /* --indent: attr(indent ch); not supported in any browser, but we can dream */
+  &.olPercent {
+    --indent: 5ch;
+    & > dt {
+      min-width: calc(var(--indent) - 2ch);
+      float: none;
+    }
+  }
+
+  dl > dd > & {
+    margin-top: 0.5em;
+    margin-bottom: 0;
+  }
+
+  &:not(.dlNewline) > dt {
+    float: left;
+    margin-right: 2ch;
+    min-width: 8ch;
+  }
+  & > dd {
+    margin-bottom: .8em;
+    margin-left: var(--indent) !important; /* stupid element overrides */
+    min-height: 2ex;
+  }
+}
+:is(dl.compact, .dlCompact) > dd {
+  margin-bottom: 0;
+  & > :is(:first-child, .break:first-child + *) {
+    margin-top: 0;
+  }
+  & > :is(:last-child) {
+    margin-bottom: 0;
+  }
+}
+:is(dd, span).break {
+  display: none;
+}
+
+/* links */
+a {
+  text-decoration: none;
+  &[href] {
+    color: var(--link-color);
+    &:hover { text-decoration: underline; }
+    &.selfRef {
+      color: var(--text-color);
+      &:hover {
+        text-decoration: none;
+        background-color: var(--highlight-color);
+      }
+    }
+  }
+}
+.iref + a[href].internal {
+  color: var(--text-color);
+}
+a.xref:is(.cite, .auto), :is(#status-of-memo, #copyright) a {
+  white-space: nowrap;
+}
+
+/* Figures */
+tt, code, pre {
+  background-color: var(--highlight-color);
+  font: 14px/22px var(--font-mono);
+}
+tt, code {
+  /* changing the font for inline elements leads to different ascender
+     and descender heights; as we want to retain baseline alignment,
+     remove leading to avoid altering the final height of lines
+     note: this fails if these blocks take an entire line,
+     a different solution would be great */
+  line-height: 0;
+}
+:is(h1, h2, h3, h4, h5, h6) :is(tt, code) {
+  font-size: 84%;
+}
+pre {
+  border: 1px solid var(--line-color);
+  font-size: 13.5px;
+  line-height: 16px;
+  letter-spacing: -0.2px;
+  margin: 5px;
+  padding: 5px;
+}
+img {
+  max-width: 100%;
+}
+figure {
+  margin: 0.5em 0;
+  padding: 0;
+  & blockquote {
+    margin: 0.8em 0.4em 0.4em;
+  }
+}
+figcaption, caption {
+  font-style: italic;
+  margin: 0.5em 1.5em;
+  text-align: left;
+  caption-side: bottom;
+}
+@media screen {
+  /* Auto-collapse boilerplate. */
+  :is(#status-of-memo, #copyright) {
+    & p {
+      margin: -2px 0;
+      max-height: 0;
+      transition: max-height 2s ease, margin 0.5s ease 0.5s;
+      overflow: hidden;
+    }
+    &:hover p,
+    & h2:target ~ p {
+      margin: 0.5em 0;
+      max-height: 500px;
+      overflow: auto;
+    }
+  }
+  pre, svg {
+    display: inline-block;
+    /* In the horizontal direction, sometimes people make over-sized figures.
+       Scrollbars for those is therefore necessary: auto adds them as necessary..
+       In the vertical direction, the line-height can combine with the font
+       asender/descender height to produce scrollbars: hidden avoids that. */
+    overflow: auto hidden;
+  }
+  pre {
+    max-width: 100%;
+    width: calc(100% - 22px - 1em);
+  }
+  svg {
+    max-width: calc(100% - 22px - 1em);
+  }
+  figure pre {
+    display: block;
+    width: calc(100% - 25px);
+  }
+  :is(pre, svg) + .pilcrow {
+    display: inline-block;
+    vertical-align: text-bottom;
+    padding-bottom: 8px;
+  }
+}
+
+/* aside, blockquote */
+aside, blockquote {
+  margin-left: 0;
+  padding: 0 2em;
+  font-style: italic;
+}
+blockquote {
+  margin: 1em 0;
+  border-left: 2px var(--pilcrow-strong) solid;
+}
+cite {
+  display: block;
+  text-align: right;
+  font-style: italic;
+}
+
+/* tables */
+table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  &.right { margin-left: auto; }
+  &.center { margin-left: auto; margin-right: auto; }
+  &.left { margin-right: auto; }
+  & .text-left { text-align: left; }
+  & .text-center { text-align: center; }
+  & .text-right { text-align: right; }
+  & caption {
+    margin: 0;
+    padding: 3px 0 3px 1em;
+  }
+  & p { margin: 0; }
+}
+
+thead, tbody {
+  border: 1px solid var(--line-color);
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 5px 10px;
+}
+th {
+  background-color: var(--line-color);
+}
+:is(tr:nth-child(2n), thead+tbody > tr:nth-child(2n+1)) > td {
+  background-color: var(--background-color);
+}
+:is(tr:nth-child(2n+1), thead+tbody > tr:nth-child(2n)) > td {
+  background-color: var(--highlight-color);
+}
+
+/* pilcrow */
+a.pilcrow {
+  margin-left: 3px;
+  opacity: 0.2;
+  user-select: none;
+  &[href] {
+    color: var(--pilcrow-weak);
+    &:hover { text-decoration: none; }
+  }
+  @media not print {
+    :hover > &, &:focus {
+      opacity: 1;
+    }
+    &[href]:hover {
+      color: var(--pilcrow-strong);
+      background-color: transparent;
+    }
+  }
+  @media print {
+    display: none;
+  }
+}
+
+/* misc */
+hr {
+  border: 0;
+  border-top: 1px solid var(--line-color);
+}
+.bcp14 {
+  font-variant: small-caps;
+  font-weight: 600;
+  font-size: var(--small-font-size);
+}
+.role {
+  font-variant: all-small-caps;
+}
+sub, sup {
+  line-height: 1;
+  font-size: 80%;
+}
+
+/* info block */
+#identifiers {
+  margin: 0;
+  font-size: var(--small-font-size);
+  line-height: 18px;
+  --identifier-width: 15ch;
+  & dt {
+    width: var(--identifier-width);
+    min-width: var(--identifier-width);
+    clear: left;
+    float: left;
+    text-align: right;
+    margin-right: 1ch;
+  }
+  & dd {
+    margin: 0;
+    margin-left: calc(1em + var(--identifier-width)) !important;
+    min-width: 5em;
+  }
+  & .authors {
+    & .author {
+      display: inline-block;
+      margin-right: 1.5em;
+    }
+    & .org {
+      font-style: italic;
+    }
+  }
+}
+
+/* The prepared/rendered info at the very bottom of the page */
+.docInfo {
+  color: #999;
+  font-size: 0.9em;
+  font-style: italic;
+  margin-top: 2em;
+  & .prepared {
+    float: right;
+  }
+}
+
+/* table of contents */
+#toc {
+  padding: 0.75em 0 2em 0;
+  margin-bottom: 1em;
+
+  & nav {
+    & ul {
+      margin: 0 0.5em 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    & li {
+      line-height: 1.3em;
+      margin: 2px 0;
+      padding-left: 1.2em;
+      text-indent: -1.2em;
+    }
+  }
+  & a.xref {
+    white-space: normal;
+  }
+}
+
+.references {
+  & > dt {
+    text-align: right;
+    font-weight: bold;
+    min-width: 10ch;
+    margin-right: 1.5ch;
+    &:target::before {
+      content: "⇒";
+      margin: 0 10px 0 -25px;
+    }
+  }
+  & > dd {
+    margin-left: 12ch !important;
+    overflow: visible;
+    & .refInstance {
+      margin-bottom: 0.8em;
+    }
+    & .ascii {
+      margin-bottom: 0.25em;
+    }
+  }
+}
+
+#rfc\.index\.index + ul {
+  margin-left: 0;
+}
+
+/* authors */
+address.vcard {
+  font-style: normal;
+  max-width: 20em;
+  margin: 1em auto 1em 0;
+
+  & .nameRole {
+    font-weight: 700;
+    margin-left: 0;
+  }
+  & .label {
+    margin: 0.5em 0;
+  }
+  & .type {
+    display: none;
+  }
+  & .alternative-contact {
+    margin: 0.5em 0 0.25em 0;
+  }
+  & .non-ascii {
+    margin: 0 0 0 2em;
+  }
+  & div.left {
+    text-align: left;
+  }
+  & div.right {
+    text-align: right;
+  }
+}
+
+hr.addr {
+  border-top: 1px dashed;
+  margin: 0;
+  color: #ddd;
+  max-width: calc(100% - 16px);
+}
+@media (min-width: 500px) {
+  #authors-addresses {
+    & > section {
+      column-count: 2;
+      column-gap: 20px;
+    }
+    & > section > h2 {
+      column-span: all;
+    }
+    /* hack for break-inside: avoid-column */
+    & address {
+      display: inline-block;
+      break-inside: avoid-column;
+    }
+  }
+}
+
+/* Comments */
+.rfcEditorRemove {
+  & p:first-of-type {
+    font-style: italic;
+  }
+}
+.cref {
+  background-color: rgba(249, 232, 105, 0.3);
+  padding: 2px 4px;
+}
+.crefSource {
+  font-style: italic;
+}
+
+@media screen {
+  #toc {
+    & nav {
+      font-family: var(--font-title);
+      font-weight: 360;
+      & > ul { margin-bottom: 2em; }
+      & ul {
+        margin: 0 0 0 4px;
+        & :is(p, li) {
+          margin: 2px 0;
+        }
+      }
+    }
+    & a.toplink {
+      float: right;
+    }
+  }
+}
+@media not screen {
+  #toc a.toplink {
+    display: none;
+  }
+}
+
+
+/* TOC layout for smaller screens */
+@media screen and (max-width: 929px) {
+  #toc {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    padding: 1px 0 0 0;
+    margin: 0;
+    border-bottom: 1px solid #ccc;
+    opacity: 0.6;
+    & h2 {
+      margin: 0;
+      padding: 2px 0 2px 6px;
+      padding-right: 1em;
+      font-size: 18px;
+      line-height: 24px;
+      min-width: 190px;
+      text-align: right;
+      background-color: #444;
+      color: white;
+      cursor: pointer;
+      &::before { /* css hamburger */
+        float: right;
+        position: relative;
+        width: 1em;
+        height: 1px;
+        left: -164px;
+        margin: 8px 0 0 0;
+        background: white none repeat scroll 0 0;
+        box-shadow: 0 4px 0 0 white, 0 8px 0 0 white;
+        content: "";
+      }
+    }
+    & nav {
+      display: none;
+      background-color: var(--background-color);
+      padding: 0.5em 1em 1em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      height: calc(100vh - 48px);
+      border-left: 1px solid #ddd;
+    }
+    &.active {
+      opacity: 1;
+      & nav { display: block; }
+    }
+    /* Make the collapsed ToC header render white on gray also when it's a link */
+    & h2 a,
+    & h2 a:is(:link, :focus, :hover),
+    & a.toplink,
+    & a.toplink:hover {
+      color: white;
+      background-color: #444;
+      text-decoration: none;
+    }
+    & a.toplink {
+      margin: 2px 0.5em 0;
+    }
+  }
+}
+
+/* TOC layout for wide screens */
+@media screen and (min-width: 930px) {
+  body {
+    padding-right: 360px;
+    padding-right: calc(min(180px + 20%, 500px));
+  }
+  #toc {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    right: calc(50vw - 480px);
+    width: 312px;
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    & h2 {
+      margin: 0;
+      padding: 0.25em 1em 1em 0;
+    }
+    & nav {
+      display: block;
+      height: calc(90vh - 84px);
+      bottom: 0;
+      padding: 0.5em 0 2em;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    & a.toplink {
+      margin: 8px 0.5em 0;
+    }
+  }
+  img { /* future proofing */
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* pagination */
+@media print {
+  body {
+    width: 100%;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  #n-copyright-notice {
+    border-bottom: none;
+  }
+  #toc {
+    page-break-before: always;
+    border-top: none;
+    padding-top: 0;
+  }
+  #n-introduction {
+    page-break-before: always;
+  }
+  figure, pre, .vcard {
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+  }
+  :is(h2, h3, h4, h5, h6)+*, dd {
+    page-break-before: avoid;
+  }
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 10pt;
+  }
+  table {
+    border: 1px solid #ddd;
+  }
+  td {
+    border-top: 1px solid #ddd;
+  }
+}
+
+@page :first {
+  padding-top: 0;
+  @top-left {
+    content: normal;
+    border: none;
+  }
+  @top-center {
+    content: normal;
+    border: none;
+  }
+  @top-right {
+    content: normal;
+    border: none;
+  }
+}
+
+@page {
+  size: A4;
+  margin-bottom: 45mm;
+  padding-top: 20px;
+}
+
+/* Dark mode. */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background-color: #121212;
+  --text-color: #f0f0f0;
+  --title-color: #fff;
+  --link-color: #4da4f0;
+  --highlight-color: #282828;
+  --line-color: #444;
+  --pilcrow-weak: #444;
+  --pilcrow-strong: #666;
+  scrollbar-color: #777 #333;
+}
+}
+
+/* SVG Trick: a prefix match works because only black and white are allowed */
+svg {
+  & :is([stroke="black"], [stroke^="#000"]) {
+    stroke: var(--text-color);
+  }
+  & :is([stroke="white"], [stroke^="#fff"]) {
+    stroke: var(--background-color);
+  }
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
+    fill: var(--text-color);
+  }
+  & :is([fill="white"], [fill^="#fff"]) {
+    fill: var(--background-color);
+  }
+}
+</style>
+
+</head>
+<body class="xml2rfc">
+<table class="ears">
+<thead><tr>
+<td class="left">Internet-Draft</td>
+<td class="center">Power State Capability Discovery</td>
+<td class="right">December 2026</td>
+</tr></thead>
+<tfoot><tr>
+<td class="left">Claise, et al.</td>
+<td class="center">Expires 24 June 2027</td>
+<td class="right">[Page]</td>
+</tr></tfoot>
+</table>
+<div id="external-metadata" class="document-information"></div>
+<div id="internal-metadata" class="document-information">
+<dl id="identifiers">
+<dt class="label-workgroup">Workgroup:</dt>
+<dd class="workgroup">GREEN Working Group</dd>
+<dt class="label-internet-draft">Internet-Draft:</dt>
+<dd class="internet-draft">draft-ietf-green-capability-discovery-latest</dd>
+<dt class="label-published">Published:</dt>
+<dd class="published">
+<time datetime="2026-12-21" class="published">21 December 2026</time>
+    </dd>
+<dt class="label-intended-status">Intended Status:</dt>
+<dd class="intended-status">Standards Track</dd>
+<dt class="label-expires">Expires:</dt>
+<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
+<dt class="label-authors">Authors:</dt>
+<dd class="authors">
+<div class="author">
+      <div class="author-name">B. Claise</div>
+<div class="org">Everything OPS &amp; Arrcus</div>
+</div>
+<div class="author">
+      <div class="author-name">N. Warnke</div>
+<div class="org">Deutsche Telekom</div>
+</div>
+<div class="author">
+      <div class="author-name">R. Rahman</div>
+<div class="org">Equinix</div>
+</div>
+<div class="author">
+      <div class="author-name">G. Chen</div>
+<div class="org">Huawei</div>
+</div>
+<div class="author">
+      <div class="author-name">G. Woodward</div>
+<div class="org">Virgin Media O2</div>
+</div>
+</dd>
+</dl>
+</div>
+<h1 id="title">A YANG Data Model for Power State Capability Discovery</h1>
+<section id="section-abstract">
+      <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
+<p id="section-abstract-1">This document defines a YANG data model that augments the system
+capabilities model of RFC 9196 to allow a network element to advertise,
+per hardware Component, the set of Power States that the Component
+supports, together with a static characterization of each such state:
+the expected and maximum Power the Component draws in it, and the time
+to enter and exit it, as well as the range of Power Cap limits the
+Component accepts.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-2">This capability model complements the operational Power and Energy data
+model defined in the Power and Energy YANG module, which reports the
+current Power State and the measured Power of a Component, but not which
+Power States are available, how much Power each draws, or how long
+transitions between them take. It is anchored to the hardware inventory
+of RFC 8348 and, because it is static, may be provided at implementation
+time as YANG instance data per RFC 9195 so that an Energy Management
+System can learn a platform's Power State capabilities before the
+equipment is deployed or even powered on.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+</section>
+<section class="note rfcEditorRemove" id="section-note.1">
+      <h2 id="name-about-this-document">
+<a href="#name-about-this-document" class="section-name selfRef">About This Document</a>
+      </h2>
+<p id="section-note.1-1">This note is to be removed before publishing as an RFC.<a href="#section-note.1-1" class="pilcrow">¶</a></p>
+<p id="section-note.1-2">
+        The latest revision of this draft can be found at <span><a href="https://ietf-wg-green.github.io/draft-ietf-green-capability-discovery/draft-ietf-green-capability-discovery.html">https://ietf-wg-green.github.io/draft-ietf-green-capability-discovery/draft-ietf-green-capability-discovery.html</a></span>.
+        Status information for this document may be found at <span><a href="https://datatracker.ietf.org/doc/draft-ietf-green-capability-discovery/">https://datatracker.ietf.org/doc/draft-ietf-green-capability-discovery/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
+<p id="section-note.1-3">
+        Discussion of this document takes place on the
+        Getting Ready for Energy-Efficient Networking  mailing list (<span><a href="mailto:green@ietf.org">mailto:green@ietf.org</a></span>),
+        which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/green/">https://mailarchive.ietf.org/arch/browse/green/</a></span>.
+        Subscribe at <span><a href="https://www.ietf.org/mailman/listinfo/green/">https://www.ietf.org/mailman/listinfo/green/</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+<p id="section-note.1-4">Source for this draft and an issue tracker can be found at
+        <span><a href="https://github.com/ietf-wg-green/draft-ietf-green-capability-discovery">https://github.com/ietf-wg-green/draft-ietf-green-capability-discovery</a></span>.<a href="#section-note.1-4" class="pilcrow">¶</a></p>
+</section>
+<div id="status-of-memo">
+<section id="section-boilerplate.1">
+        <h2 id="name-status-of-this-memo">
+<a href="#name-status-of-this-memo" class="section-name selfRef">Status of This Memo</a>
+        </h2>
+<p id="section-boilerplate.1-1">
+        This Internet-Draft is submitted in full conformance with the
+        provisions of BCP 78 and BCP 79.<a href="#section-boilerplate.1-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-2">
+        Internet-Drafts are working documents of the Internet Engineering Task
+        Force (IETF). Note that other groups may also distribute working
+        documents as Internet-Drafts. The list of current Internet-Drafts is
+        at <span><a href="https://datatracker.ietf.org/drafts/current/">https://datatracker.ietf.org/drafts/current/</a></span>.<a href="#section-boilerplate.1-2" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-3">
+        Internet-Drafts are draft documents valid for a maximum of six months
+        and may be updated, replaced, or obsoleted by other documents at any
+        time. It is inappropriate to use Internet-Drafts as reference
+        material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.1-4">
+        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="copyright">
+<section id="section-boilerplate.2">
+        <h2 id="name-copyright-notice">
+<a href="#name-copyright-notice" class="section-name selfRef">Copyright Notice</a>
+        </h2>
+<p id="section-boilerplate.2-1">
+            Copyright (c) 2026 IETF Trust and the persons identified as the
+            document authors. All rights reserved.<a href="#section-boilerplate.2-1" class="pilcrow">¶</a></p>
+<p id="section-boilerplate.2-2">
+            This document is subject to BCP 78 and the IETF Trust's Legal
+            Provisions Relating to IETF Documents
+            (<span><a href="https://trustee.ietf.org/license-info">https://trustee.ietf.org/license-info</a></span>) in effect on the date of
+            publication of this document. Please review these documents
+            carefully, as they describe your rights and restrictions with
+            respect to this document. Code Components extracted from this
+            document must include Revised BSD License text as described in
+            Section 4.e of the Trust Legal Provisions and are provided without
+            warranty as described in the Revised BSD License.<a href="#section-boilerplate.2-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="toc">
+<section id="section-toc.1">
+        <a href="#" onclick="scroll(0,0)" class="toplink">▲</a><h2 id="name-table-of-contents">
+<a href="#name-table-of-contents" class="section-name selfRef">Table of Contents</a>
+        </h2>
+<nav class="toc"><ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
+            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-requirements-language" class="internal xref">Requirements Language</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
+                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="auto internal xref">1.2</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
+            <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-applicability" class="internal xref">Applicability</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2.2.1">
+                <p id="section-toc.1-1.2.2.1.1"><a href="#section-2.1" class="auto internal xref">2.1</a>.  <a href="#name-applicability-to-the-green-" class="internal xref">Applicability to the GREEN Use Cases</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-design-overview" class="internal xref">Design Overview</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-capability-is-kept-separate" class="internal xref">Capability is Kept Separate from Operational State</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-capability-is-anchored-to-t" class="internal xref">Capability is Anchored to the Hardware Component</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-power-state-names-are-reuse" class="internal xref">Power State Names are Reused, Not Reinvented</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4">
+                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-the-characterization-is-a-r" class="internal xref">The Characterization is a Reusable Grouping</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5">
+                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-capability-may-be-provided-" class="internal xref">Capability MAY be Provided as Instance Data (RFC 9195)</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.6">
+                <p id="section-toc.1-1.3.2.6.1"><a href="#section-3.6" class="auto internal xref">3.6</a>.  <a href="#name-identical-components-repeat" class="internal xref">Identical Components Repeat Their Capabilities</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-relationship-to-other-work" class="internal xref">Relationship to Other Work</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-the-power-state-capabilitie" class="internal xref">The Power State Capabilities Model</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-tree-structure" class="internal xref">Tree Structure</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-yang-module" class="internal xref">YANG Module</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-operational-considerations" class="internal xref">Operational Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-implementation-status" class="internal xref">Implementation Status</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
+            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
+            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-acknowledgments" class="internal xref">Acknowledgments</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.1">
+                <p id="section-toc.1-1.12.2.1.1"><a href="#section-12.1" class="auto internal xref">12.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.2">
+                <p id="section-toc.1-1.12.2.2.1"><a href="#section-12.2" class="auto internal xref">12.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
+            <p id="section-toc.1-1.13.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-power-capabilities-examples" class="internal xref">Power Capabilities Examples</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.1">
+                <p id="section-toc.1-1.13.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-interface-power-capability-" class="internal xref">Interface Power Capability Example</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.2">
+                <p id="section-toc.1-1.13.2.2.1"><a href="#appendix-A.2" class="auto internal xref">A.2</a>.  <a href="#name-line-card-power-capability-" class="internal xref">Line Card Power Capability Example</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13.2.3">
+                <p id="section-toc.1-1.13.2.3.1"><a href="#appendix-A.3" class="auto internal xref">A.3</a>.  <a href="#name-serdes-and-the-functional-e" class="internal xref">SerDes and the Functional Enablement Relationship</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
+            <p id="section-toc.1-1.14.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-changes" class="internal xref">Changes</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1">
+                <p id="section-toc.1-1.14.2.1.1"><a href="#appendix-B.1" class="auto internal xref">B.1</a>.  <a href="#name-draft-claise-green-capabili" class="internal xref">draft-claise-green-capability-discovery</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.1">
+                    <p id="section-toc.1-1.14.2.1.2.1.1"><a href="#appendix-B.1.1" class="auto internal xref">B.1.1</a>.  <a href="#name-changes-from-00-to-01" class="internal xref">Changes from 00 to 01</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.2">
+                    <p id="section-toc.1-1.14.2.1.2.2.1"><a href="#appendix-B.1.2" class="auto internal xref">B.1.2</a>.  <a href="#name-changes-from-01-to-02" class="internal xref">Changes from 01 to 02</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.3">
+                    <p id="section-toc.1-1.14.2.1.2.3.1"><a href="#appendix-B.1.3" class="auto internal xref">B.1.3</a>.  <a href="#name-changes-from-02-to-03" class="internal xref">Changes from 02 to 03</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.4">
+                    <p id="section-toc.1-1.14.2.1.2.4.1"><a href="#appendix-B.1.4" class="auto internal xref">B.1.4</a>.  <a href="#name-changes-from-03-to-04" class="internal xref">Changes from 03 to 04</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1.2.5">
+                    <p id="section-toc.1-1.14.2.1.2.5.1"><a href="#appendix-B.1.5" class="auto internal xref">B.1.5</a>.  <a href="#name-changes-from-04-to-05" class="internal xref">Changes from 04 to 05</a></p>
+</li>
+                </ul>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2">
+                <p id="section-toc.1-1.14.2.2.1"><a href="#appendix-B.2" class="auto internal xref">B.2</a>.  <a href="#name-draft-ietf-green-capability" class="internal xref">draft-ietf-green-capability-discovery</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.2.2.1">
+                    <p id="section-toc.1-1.14.2.2.2.1.1"><a href="#appendix-B.2.1" class="auto internal xref">B.2.1</a>.  <a href="#name-changes-from-00-to-01-2" class="internal xref">Changes from 00 to 01</a></p>
+</li>
+                </ul>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-authors-addresses" class="internal xref">Authors' Addresses</a></p>
+</li>
+        </ul>
+</nav>
+</section>
+</div>
+<div id="intro">
+<section id="section-1">
+      <h2 id="name-introduction">
+<a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
+      </h2>
+<p id="section-1-1">Networks are provisioned for peak demand and might be over-provisioned
+some of the time. Reducing the Energy consumed by the idle capacity
+requires the ability to place selected Components into a low-power
+(sleep) Power State when they are not needed, and to return them to full
+operation when demand returns. On high-speed platforms the pluggable
+optics can draw more Power than the forwarding ASIC, so interfaces and
+their transceivers are a primary target for such Power States. To
+determine which Components can be placed in a low-power state, and to
+estimate the resulting Energy Saving, the Energy Management System, the
+controller, or the distributed path computation (depending on
+operational design) draws on three things about each Component:<a href="#section-1-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-1-2">
+<li id="section-1-2.1">
+          <p id="section-1-2.1.1">which Power States the Component actually supports;<a href="#section-1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-1-2.2">
+          <p id="section-1-2.2.1">where it is known, how much Power the Component draws in each
+   supported state; and<a href="#section-1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li id="section-1-2.3">
+          <p id="section-1-2.3.1">where it is known, how long the Component takes to enter and exit
+   each Power State.<a href="#section-1-2.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ol>
+<p id="section-1-3">The Power and Energy YANG module
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, developed in the IETF GREEN
+(Getting Ready for Energy-Efficient Networking) Working Group, models
+the operational side of this problem: for each Energy Object, an
+operator configures the desired Power State in the admin leaf, and the
+Device reports the Power State it is actually in (the oper leaf) and the
+measured Power, received and provided. It does not, however, describe
+which Power States a Component is capable of entering. It reports a
+single Nameplate Power for the Component, but not the Power the
+Component draws in each supported Power State, which is precisely what a
+Power Savings Potential calculation needs. That information is a
+capability: it is essentially static, it is a property of the platform
+rather than of the running datastore, and it is useful before the Device
+is even powered on.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">No common capability model exists today, so each Consumer defines the
+pieces it needs. The Power Conserving Path Placement Strategy
+<span>[<a href="#I-D.many-teas-power-steering" class="cite xref">I-D.many-teas-power-steering</a>]</span> and its IS-IS encoding
+<span>[<a href="#I-D.many-lsr-power-group" class="cite xref">I-D.many-lsr-power-group</a>]</span> introduce their own "sleep-capable"
+indication and Power Savings Potential value, defined independently of
+the Power and Energy YANG module. This document defines a single
+capability model, discoverable through the standard system capabilities
+mechanism of <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span>, from which those quantities can be derived
+(for example, Power Savings Potential as the difference between the
+nominal Power of <code>power-state-on</code> and that of a low-power state), rather
+than defined separately by each Consumer.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">This capability model reports steady-state, per-Power-State Power. Peak
+or inrush (transient) Power is out of scope, and so are power supply
+capabilities; a power supply's own Power, its consumption and rated
+output, is reported by the Power and Energy YANG module
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>. Coordinating energy-saving
+actions across layers, for example when an IP-layer Power State change
+affects an optical channel or wavelength, is also out of scope. This
+model supplies the capability input to the systems that perform that
+coordination.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<div id="req-lang">
+<section id="section-1.1">
+        <h3 id="name-requirements-language">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-requirements-language" class="section-name selfRef">Requirements Language</a>
+        </h3>
+<p id="section-1.1-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>",
+"<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as
+described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they
+appear in all capitals, as shown here.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="terminology">
+<section id="section-1.2">
+        <h3 id="name-terminology">
+<a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
+        </h3>
+<p id="section-1.2-1">This document makes use of the terms defined in
+<span>[<a href="#I-D.ietf-green-terminology" class="cite xref">I-D.ietf-green-terminology</a>]</span>. Terms reused from that document are
+capitalized in this specification, including in particular Component,
+Device, Energy, Power, Power State, Power State Set, Nameplate Power,
+Energy Object, Energy Saving, and Energy Management System. The term
+Consumer, defined below, is capitalized for the same reason, to
+distinguish it from a consumer of Energy.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.2-2">The term "Power Savings Potential (PSP)" is used as defined in
+<span>[<a href="#I-D.many-teas-power-steering" class="cite xref">I-D.many-teas-power-steering</a>]</span>.<a href="#section-1.2-2" class="pilcrow">¶</a></p>
+<p id="section-1.2-3">The term Power Cap is used as defined in
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, and is capitalized as there.<a href="#section-1.2-3" class="pilcrow">¶</a></p>
+<p id="section-1.2-4">In this document, 'admin' and 'oper' are the two Power State leaves of
+the Power and Energy YANG module
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>: 'admin' is the
+administratively requested Power State of a Component, configured in the
+energy-control tree, and 'oper' is its operational Power State, reported
+in the energy-objects tree. Each carries a power-state identity value;
+power-state-on, power-state-off, and power-state-sleep are those
+identity values, and the supported-power-state list defined here
+enumerates which of them a Component supports.<a href="#section-1.2-4" class="pilcrow">¶</a></p>
+<p id="section-1.2-5">This document uses the following terms:<a href="#section-1.2-5" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-1.2-6">
+          <dt id="section-1.2-6.1">capability:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-6.2">
+            <p id="section-1.2-6.2.1">information about what a Device or its Components support, advertised
+  with the mechanism of <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span>, whether provided at implementation
+  time or reported at runtime. A capability is not an entitlement or
+  license grant.<a href="#section-1.2-6.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.2-6.3">Consumer:</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-6.4">
+            <p id="section-1.2-6.4.1">any system that reads the Power State capabilities, whether from a
+  Device or from an instance data file, for example an Energy Management
+  System, a controller, a path computation function, or a planning tool.<a href="#section-1.2-6.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.2-6.5">
+<code>max-power</code> (per Power State):</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-6.6">
+            <p id="section-1.2-6.6.1">the maximum sustained (continuous) Power a Component may draw in a
+  given Power State, the per-state counterpart of Nameplate Power. It is
+  a rated design ceiling, not an expected operating value, and not a
+  transient or inrush peak. For <code>power-state-on</code> (the most
+  power-consuming state) it is at most the Component's Nameplate Power
+  (see <a href="#relationship" class="auto internal xref">Section 4</a>).<a href="#section-1.2-6.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-1.2-6.7">
+<code>nominal-power</code> (per Power State):</dt>
+          <dd style="margin-left: 1.5em" id="section-1.2-6.8">
+            <p id="section-1.2-6.8.1">the Power a Component is expected to draw in a given Power State
+  under normal operation. The actual Power drawn depends on the offered
+  load, the operating temperature, and other environmental conditions,
+  and is therefore network-specific; <code>nominal-power</code> is a typical value,
+  itself typically lower than <code>max-power</code>. Here "nominal" denotes the
+  expected operating value, not the manufacturer's rating.<a href="#section-1.2-6.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="applicability">
+<section id="section-2">
+      <h2 id="name-applicability">
+<a href="#section-2" class="section-number selfRef">2. </a><a href="#name-applicability" class="section-name selfRef">Applicability</a>
+      </h2>
+<p id="section-2-1">The capability model defined in this document is a prerequisite for any
+function that reasons about what a Component can do with its Power.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-2-2">
+        <dt id="section-2-2.1">Inventory and audit:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.2">
+          <p id="section-2-2.2.1">An operator can determine which deployed Components (which
+  interfaces, which line cards, which chassis) are sleep-capable and
+  which are not. Without such an inventory, the question of which parts
+  of a network can be turned off cannot be answered systematically.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-2.3">Energy Efficiency control:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.4">
+          <p id="section-2-2.4.1">An Energy Management System that intends to place a line card in a
+  low-power Power State, by writing the <code>admin</code> leaf in
+  <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, needs to know which Power
+  States that line card supports before making the request.<a href="#section-2-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-2.5">Energy modelling:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.6">
+          <p id="section-2-2.6.1">An Energy Management System can estimate off-line the Energy Saving
+  of a proposed policy, such as putting a set of interfaces to sleep
+  overnight, without changing the state of the running network.<a href="#section-2-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-2.7">Traffic engineering:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.8">
+          <p id="section-2-2.8.1">A path computation that concentrates traffic in order to idle links
+  and the line cards behind them, such as
+  <span>[<a href="#I-D.many-teas-power-steering" class="cite xref">I-D.many-teas-power-steering</a>]</span>, needs the same information as a
+  static input. This is one Consumer among several, not the only one.<a href="#section-2-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-2.9">Cross-checking the control plane:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.10">
+          <p id="section-2-2.10.1">A controller can validate the Power Savings Potential advertised by
+  the IGP against the rated Power reported here, detecting
+  misconfiguration or stale advertisements.<a href="#section-2-2.10.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-2.11">Platform comparison:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.12">
+          <p id="section-2-2.12.1">Two router models can be compared on the Power States they support,
+  and the Power each state draws, in a single vendor-independent
+  encoding.<a href="#section-2-2.12.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-2-2.13">Capacity and power budget planning:</dt>
+        <dd style="margin-left: 1.5em" id="section-2-2.14">
+          <p id="section-2-2.14.1">Because the capability may be published as YANG instance data
+  <span>[<a href="#RFC9195" class="cite xref">RFC9195</a>]</span>, the expected and maximum Power of a chassis populated
+  with a given set of line cards can be computed before the equipment is
+  ordered or installed.<a href="#section-2-2.14.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<div id="applicability-use-cases">
+<section id="section-2.1">
+        <h3 id="name-applicability-to-the-green-">
+<a href="#section-2.1" class="section-number selfRef">2.1. </a><a href="#name-applicability-to-the-green-" class="section-name selfRef">Applicability to the GREEN Use Cases</a>
+        </h3>
+<p id="section-2.1-1">This section analyzes the applicability of this document against the use
+cases specified in <span>[<a href="#I-D.ietf-green-use-cases" class="cite xref">I-D.ietf-green-use-cases</a>]</span>.<a href="#section-2.1-1" class="pilcrow">¶</a></p>
+<p id="section-2.1-2">Note: <span>[<a href="#I-D.ietf-green-use-cases" class="cite xref">I-D.ietf-green-use-cases</a>]</span> is a work in progress. If it does not
+progress to publication, this section might be removed.<a href="#section-2.1-2" class="pilcrow">¶</a></p>
+<p id="section-2.1-3">The following use cases depend on the Power State capabilities defined
+in this document:<a href="#section-2.1-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-2.1-4.1">
+            <p id="section-2.1-4.1.1">"Selective reduction of energy consumption in network parts
+  proportional to traffic levels": before a Component can be placed in a
+  low-power Power State as traffic falls, a management system must know
+  that the Component supports such a state, and how much Power that
+  would save.<a href="#section-2.1-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-2.1-4.2">
+            <p id="section-2.1-4.2.1">"WLAN Network Energy Saving": this use case distinguishes several
+  low-power modes and calls for coordinated management of them: when
+  some access points enter lower Power States, neighboring access points
+  adjust their transmit power to compensate for coverage. This model
+  provides the per-state Power information on which such coordination
+  depends.<a href="#section-2.1-4.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-2.1-4.3">
+            <p id="section-2.1-4.3.1">"Fixed Network Energy Saving": deactivating Components during
+  low-traffic periods requires knowing which Components can be
+  deactivated.<a href="#section-2.1-4.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-2.1-4.4">
+            <p id="section-2.1-4.4.1">"Energy Efficiency Network Management": the set of supported Power
+  States and the rated Power of each completes the visibility that the
+  operational model provides for the current state.<a href="#section-2.1-4.4.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-2.1-4.5">
+            <p id="section-2.1-4.5.1">"Energy Efficiency Under Power Shortage": planning which Components
+  to place in a low-power Power State under a constrained power budget
+  requires the Power of each state in advance.<a href="#section-2.1-4.5.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-2.1-4.6">
+            <p id="section-2.1-4.6.1">"Incremental Application of the GREEN Framework": an operator
+  applying the framework to an installed base can discover which
+  deployed Components are capable of Energy Saving and which are not.<a href="#section-2.1-4.6.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-2.1-4.7">
+            <p id="section-2.1-4.7.1">"Dynamic adjustment of network element throughput according to
+  traffic levels in wireless transport networks": the adjustment
+  requires the set of states the network element supports.<a href="#section-2.1-4.7.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-2.1-4.8">
+            <p id="section-2.1-4.8.1">"Network-level Cross Layer Energy Saving" and "AI Agents for Energy
+  Efficiency Management": coordinated or agent-driven optimization
+  needs, as input, a machine-readable, vendor-independent description of
+  what each Component can do.<a href="#section-2.1-4.8.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+</section>
+</div>
+</section>
+</div>
+<div id="design">
+<section id="section-3">
+      <h2 id="name-design-overview">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-design-overview" class="section-name selfRef">Design Overview</a>
+      </h2>
+<p id="section-3-1">The design follows five principles. The final subsection records a
+limitation of the current approach regarding the potential repetitive
+information.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<div id="d-separation">
+<section id="section-3.1">
+        <h3 id="name-capability-is-kept-separate">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-capability-is-kept-separate" class="section-name selfRef">Capability is Kept Separate from Operational State</a>
+        </h3>
+<p id="section-3.1-1">The set of supported Power States and their characterization is a
+capability, not operational state. It is therefore carried in the system
+capabilities subtree of <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span> rather than being mixed into the
+operational <code>power</code> data of <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>.
+Keeping the capability model separate from live status lets a management
+system learn a Component's Power States without querying an operational
+Device and, as <a href="#d-instance-data" class="auto internal xref">Section 3.5</a> describes, even from a
+vendor-supplied file before the Component is deployed.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="d-anchor">
+<section id="section-3.2">
+        <h3 id="name-capability-is-anchored-to-t">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-capability-is-anchored-to-t" class="section-name selfRef">Capability is Anchored to the Hardware Component</a>
+        </h3>
+<p id="section-3.2-1">A Power State is a property of a physical Component (a line card, a
+fabric, an optical module), which is exactly the entity that is placed
+into a low-power state. This document therefore anchors the capability
+to a Component in the hardware inventory <span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span>, using the per-node
+capability mechanism of <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span>. Here "node" is a schema (data)
+node, not a Device: each <code>per-node-capabilities</code> entry is bound to a
+single physical Component by setting its <code>node-selector</code> to that
+Component's <code>/hardware/component</code> entry.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">The <code>node-selector</code> is of type node-instance-identifier, defined in
+<span>[<a href="#RFC8341" class="cite xref">RFC8341</a>]</span> and reused by <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span>: an instance-identifier in which
+the predicates for keys are optional. Although that type originates in
+the NACM module, it carries no access-control semantics and can address
+any data node. Because <code>/hardware/component</code> is operational state, the
+capability is advertised under the operational datastore <span>[<a href="#RFC8342" class="cite xref">RFC8342</a>]</span>, as
+illustrated below:<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-3.2-3">
+<pre>
+system-capabilities
+  datastore-capabilities [datastore = ietf-datastores:operational]
+      // hardware components live in the operational datastore
+    per-node-capabilities [node-selector =
+        "/ietf-hardware:hardware/component[name='linecard-3']"]
+      // node-selector: an RFC 8341 node-instance-identifier,
+      // resolving here to an RFC 8348 hardware component
+      power-state-capabilities { ... }   // added by this document
+</pre><a href="#section-3.2-3" class="pilcrow">¶</a>
+</div>
+<p id="section-3.2-4">No new correlation identifier is required. The Power and Energy YANG
+module already binds each of its <code>energy-object</code> instances to a hardware
+Component through the <code>source-component-id</code> leafref to
+<code>/hw:hardware/hw:component/hw:name</code>. As a result the hardware inventory
+(RFC 8348), the capability model (this document), and the live
+operational state (<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>) all refer
+to one and the same Component name, and no change to the Power and
+Energy YANG module is needed.<a href="#section-3.2-4" class="pilcrow">¶</a></p>
+<p id="section-3.2-5">The <code>nominal-power</code> and <code>max-power</code> reported for a Component are the
+Power of that Component alone; they do not include the Power of its
+child Components in the <span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span> hardware hierarchy. Each Component
+(chassis, line card, port, transceiver, ...) advertises its own values,
+so the Power of a larger assembly, for example a chassis populated with
+line cards and their transceivers, is obtained by summing the
+per-Component values over the relevant subtree, each Component counted
+once, with no double counting.<a href="#section-3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.2-6"><span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span> uses the opposite convention
+for the Power and Energy that it reports: the values of an Energy Object
+include those of the Energy Objects that it contains, following the same
+<span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span> containment tree, and only Energy Objects that are not
+contained in one another are summed. That convention suits measurements,
+which are taken at runtime on the Components actually installed.
+However, that convention does not suit capabilities. On a modular
+Device, the Components that a chassis or a line card contains might
+change over time (<a href="#d-instance-data" class="auto internal xref">Section 3.5</a>), so a value that included them
+would change whenever a line card or a transceiver is inserted or
+removed: it would no longer be a static property of the Component, could
+not be published in advance as instance data, and would have to be
+published for every combination of contained Components. A Power State
+also applies to a Component on its own, while the Components that it
+contains can be in other Power States. Per-Component capability values
+avoid both problems, and the value of any assembly can be derived from
+them; the reverse is not possible. For a Component that contains no
+other Component, the two conventions give the same value. <a href="#op" class="auto internal xref">Section 6</a>
+describes how the advertised values are compared with those reported by
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
+<p id="section-3.2-7">A per-Component capability entry likewise applies only to the Component
+that its node-selector names. It says nothing about that Component's
+child Components, so a Consumer cannot infer that subordinate Components
+support a Power State because their parent does. A capability that
+applies to only some Components, for example some of the ports of a line
+card, is advertised on those Components and not on the parent.<a href="#section-3.2-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="d-identities">
+<section id="section-3.3">
+        <h3 id="name-power-state-names-are-reuse">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-power-state-names-are-reuse" class="section-name selfRef">Power State Names are Reused, Not Reinvented</a>
+        </h3>
+<p id="section-3.3-1">The supported Power States are identified by identities derived from the
+<code>power-state</code> base identity already defined in
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span> (namely <code>power-state-on</code>,
+<code>power-state-off</code>, and <code>power-state-sleep</code>). Where a Component supports
+more than one low-power depth, additional identities are derived from
+<code>power-state-sleep</code>; such a collection of related states forms a Power
+State Set, as described in <span>[<a href="#I-D.ietf-green-framework" class="cite xref">I-D.ietf-green-framework</a>]</span>; its member
+names should follow the power-state identity hierarchy of
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, which maintains alignment with
+the IANA Power State Set Registry, rather than being independently
+invented, so that Consumers can compare states across vendors. A
+Component advertises the Power States that it actually supports; for
+example, a Component that cannot be turned off independently of its
+parent Component does not list power-state-off. Each Power State that a
+Component supports, power-state-off included, is advertised as its own
+entry; the examples in <a href="#example" class="auto internal xref">Appendix A</a> list only the states that each
+example needs.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="d-grouping">
+<section id="section-3.4">
+        <h3 id="name-the-characterization-is-a-r">
+<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-the-characterization-is-a-r" class="section-name selfRef">The Characterization is a Reusable Grouping</a>
+        </h3>
+<p id="section-3.4-1">The per-state characterization is defined once, as the YANG grouping
+<code>power-state-capability</code> (<a href="#module" class="auto internal xref">Section 5.2</a>). The grouping is used both at the
+system-wide level and at the per-Component level of <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span>, the
+same two-level structure as the companion
+<code>ietf-notification-capabilities</code> module of <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span>.
+<span>[<a href="#I-D.ietf-netconf-yp-transport-capabilities" class="cite xref">I-D.ietf-netconf-yp-transport-capabilities</a>]</span> uses the same mechanism
+for YANG-Push transport capabilities, although it augments at the
+system-wide level only.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="d-instance-data">
+<section id="section-3.5">
+        <h3 id="name-capability-may-be-provided-">
+<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-capability-may-be-provided-" class="section-name selfRef">Capability MAY be Provided as Instance Data (RFC 9195)</a>
+        </h3>
+<p id="section-3.5-1">Because the capability of a given Component is static and
+platform-specific, it can be, but does not have to be, read from an
+operational Device. It <span class="bcp14">MAY</span> be published by a vendor, or generated from a
+product data sheet, as a YANG instance data file per <span>[<a href="#RFC9195" class="cite xref">RFC9195</a>]</span>. An
+Energy Management System or a planning tool can thereby learn the Power
+State capabilities of a platform (which Components can sleep and how
+much Power they save) at design or procurement time, before any
+equipment is deployed. The supported Power States, and the figures for
+them, can depend on the platform and its software release, so an
+instance data file should identify the platform and software release it
+applies to, using the name or description metadata of <span>[<a href="#RFC9195" class="cite xref">RFC9195</a>]</span>.<a href="#section-3.5-1" class="pilcrow">¶</a></p>
+<p id="section-3.5-2">When the Device is operational, the same data <span class="bcp14">MAY</span> instead be read from
+the operational state datastore, using the identical schema defined
+here. That data reflects the software release that the Device is running
+and the Components actually installed. On a modular Device, the
+Components present might change over time, for example when a line card
+or a transceiver is inserted, removed, or replaced, and the advertised
+capabilities change with them, whereas an instance data file describes a
+given configuration.<a href="#section-3.5-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="d-repetition">
+<section id="section-3.6">
+        <h3 id="name-identical-components-repeat">
+<a href="#section-3.6" class="section-number selfRef">3.6. </a><a href="#name-identical-components-repeat" class="section-name selfRef">Identical Components Repeat Their Capabilities</a>
+        </h3>
+<p id="section-3.6-1">Where many Components are identical, for example interfaces that carry
+the same optic, their capability figures repeat, since the Power and
+transition times are a property of the optic model and manufacturer, not
+of the slot the optic occupies. Removing that repetition is an
+optimization that would be ideal for the instance data file. A query of
+the operational datastore returns one entry per Component, because the
+datastore holds a separate instance for each; grouping those entries by
+optic model and manufacturer would be convenient but is not expressible,
+as described below. An instance data file is authored ahead of time, so
+in principle it could carry each distinct optic model and manufacturer
+once instead of once per Component.<a href="#section-3.6-1" class="pilcrow">¶</a></p>
+<p id="section-3.6-2">Grouping Components by optic model and manufacturer is not expressible
+with the RFC 9196 node-selector, which anchors each capability entry to
+a Component. The node-selector is of type node-instance-identifier (RFC
+8341), which follows the rules of a YANG instance-identifier
+(<span>[<a href="#RFC7950" class="cite xref">RFC7950</a>], <a href="https://rfc-editor.org/rfc/rfc7950#section-9.13" class="relref">Section 9.13</a></span>): its predicates may address only list keys,
+and may be omitted. The <span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span> hardware component list is keyed
+only by name, so one entry can select a single Component by name, or
+every Component by omitting the predicate, but not the subset that
+shares a given manufacturer and model. A predicate on a non-key leaf,
+such as component[model-name='400G-DR4-S'], is not a valid
+node-selector, and a Consumer cannot be expected to interpret it
+consistently. <span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span> also defines no transceiver class and no
+form-factor or transceiver-type leaf; its closest attribute, model-name,
+is the config-false customer-visible part number and cannot serve as a
+selector predicate in any case.<a href="#section-3.6-2" class="pilcrow">¶</a></p>
+<p id="section-3.6-3">The underlying reason is that an instance data file carries data, that
+is, instances of YANG nodes, and not a condition. "Apply these figures
+to every Component whose manufacturer is X and model is Y" is a rule,
+and the only place to express a rule is the node-selector, which is
+keys-only. The same intent expressed as data, a self-contained record
+whose leaves are the manufacturer, the model, and the capabilities,
+would deduplicate, and the Consumer would match the manufacturer and
+model against the hardware inventory. The module as published, however,
+defines no list keyed by that pair, so no file can carry such a record
+today.<a href="#section-3.6-3" class="pilcrow">¶</a></p>
+<p id="section-3.6-4">In practice, therefore, an instance data file enumerates the
+per-Component entries, including the duplicates. This is not such a
+constraint from an automation point of view: the data is static and is
+typically delivered as a vendor-generated instance data file
+<span>[<a href="#RFC9195" class="cite xref">RFC9195</a>]</span>, not hand-maintained. Where a Device is homogeneous, the
+system-wide capability augmentation can carry the common per-Component
+figures once.<a href="#section-3.6-4" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="relationship">
+<section id="section-4">
+      <h2 id="name-relationship-to-other-work">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-relationship-to-other-work" class="section-name selfRef">Relationship to Other Work</a>
+      </h2>
+<p id="section-4-1">This document is deliberately narrow: it supplies the missing capability
+layer that three existing efforts each assume but none provides in a
+common form.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-2"><span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span> reports, for a Component, the
+Power State it is in now and its measured Power. This document adds the
+static complement: the set of Power States that Component can enter and,
+for each, its expected and maximum Power and the time to enter and exit
+it, as well as the range of Power Cap limits it accepts, keyed to the
+same hardware Component. A Consumer needs both: what the Component can
+do, from this document, and its live status, from the Power and Energy
+YANG module.<a href="#section-4-2" class="pilcrow">¶</a></p>
+<p id="section-4-3">A Component's capability is not always sufficient on its own: whether a
+low-power state may be entered can depend on other Components. A SerDes
+(the serializer/deserializer behind a port or an optical module) can
+sleep, for example, only when none of the SerDes lanes it drives are in
+use. This document does not model such cross-Component dependencies,
+which are out of scope (<a href="#model" class="auto internal xref">Section 5</a>); they are carried instead by the
+Functional Enablement Relationship of
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span> (the enabling and enabled-by
+identities), where a Component that is enabling others must remain
+operational while any of them is in use. A Consumer therefore reads
+both: the Power States a Component supports, from this document, and the
+relationships between Components, from the Power and Energy YANG module.
+<a href="#example-serdes" class="auto internal xref">Appendix A.3</a> gives a worked example.<a href="#section-4-3" class="pilcrow">¶</a></p>
+<p id="section-4-4"><span>[<a href="#I-D.many-teas-power-steering" class="cite xref">I-D.many-teas-power-steering</a>]</span> and <span>[<a href="#I-D.many-lsr-power-group" class="cite xref">I-D.many-lsr-power-group</a>]</span> define
+a Power Conserving Path Placement Strategy and its IS-IS encoding, which
+need to know which resources are sleep-capable and their Power Savings
+Potential. With this capability model both become derived facts rather
+than separately defined values: a Component is "sleep-capable"
+(equivalently, power-saving capable) when it advertises a Power State
+derived from <code>power-state-sleep</code>, so no separate capability flag is
+needed for it, and its PSP for a given low-power state is simply the
+difference between the <code>nominal-power</code> of <code>power-state-on</code> and the
+<code>nominal-power</code> of that state. This difference is a static planning
+baseline; the dynamic, load-dependent Power Savings Potential that a
+real-time path placement acts upon is a different quantity and is out of
+scope for this document (see <a href="#op" class="auto internal xref">Section 6</a>). Those documents can then reference
+a single capability definition instead of carrying their own.<a href="#section-4-4" class="pilcrow">¶</a></p>
+<p id="section-4-5">This capability model does not replace those mechanisms, and it does not
+reduce what they must distribute. The load-dependent quantities they
+carry, for example the Power Savings Potential actually available under
+the current traffic or the sleeping bandwidth of a link, change with
+network conditions and remain theirs to distribute. Because an IGP Link
+State Database tolerates only slowly-changing state, an IGP encoding
+such as <span>[<a href="#I-D.many-lsr-power-group" class="cite xref">I-D.many-lsr-power-group</a>]</span> proposes to carry a static or
+dampened value to avoid churn, while a real-time value is collected via
+telemetry instead. What this document changes is narrower: the static
+foundation those quantities build on, namely which Power States a
+Component supports and the rated Power of each, is defined once here,
+and is a natural source for the static value an IGP advertises, rather
+than re-specified, with its own units and semantics, inside each
+Consumer.<a href="#section-4-5" class="pilcrow">¶</a></p>
+<p id="section-4-6">The Power and Energy YANG module reports, for a Component, a single
+<code>nameplate-power</code> YANG leaf: the maximum continuous Power the Component
+is designed to consume or deliver, as specified by the manufacturer. The
+<code>nominal-power</code> and <code>max-power</code> advertised for the <code>power-state-on</code>
+state in this model are realistic planning baselines that serve a
+different purpose; they are not required to equal the Nameplate Power
+(the <code>nominal-power</code> is typically lower). For a Component that consumes
+Power, the Nameplate Power is the maximum Power that it is designed to
+consume, so any <code>nominal-power</code> or <code>max-power</code> advertised for
+<code>power-state-on</code> <span class="bcp14">MUST</span> be less than or equal to the corresponding
+<code>nameplate-power</code> when the latter is reported, and the <code>nameplate-power</code>
+        <span class="bcp14">MAY</span> be used as a planning fallback where this model does not advertise
+<code>power-state-on</code> values. This does not apply to a Component that
+provides Power, such as a power supply, whose Nameplate Power is its
+rated provided Power. For the other Power States, such as
+power-state-sleep, the Power and Energy YANG module provides no rated
+Power, only the Power measured at runtime; the rated values per Power
+State are what this model adds.<a href="#section-4-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="model">
+<section id="section-5">
+      <h2 id="name-the-power-state-capabilitie">
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-the-power-state-capabilitie" class="section-name selfRef">The Power State Capabilities Model</a>
+      </h2>
+<p id="section-5-1">This module advertises the set of supported Power States and, for each,
+the time to enter and exit it relative to power-state-on. The ordering
+and legality of transitions between Power States are out of scope: this
+document does not advertise which transitions are permitted, whether a
+Component must pass through one Power State before entering another, or
+the conditions under which a transition may be performed. Other
+transition constraints, such as a limit on how often a Component may
+change Power State, are not covered by this version, and dependencies
+between Components are out of scope. Because the four transition times
+are all relative to power-state-on, a direct transition between two
+low-power states is not characterized, and a Consumer <span class="bcp14">MUST NOT</span> assume
+that such a transition is possible, that it passes through
+power-state-on, or that its duration is the sum of an exit time and an
+entry time.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-2">All nodes defined by this module are operational state (<code>config false</code>);
+the Power State capabilities are therefore reported only in the
+operational state datastore <span>[<a href="#RFC8342" class="cite xref">RFC8342</a>]</span>. The module defines no
+configuration data and does not appear in any configuration datastore.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<p id="section-5-3">The nominal-power and max-power values are optional. A Component <span class="bcp14">MAY</span>
+advertise the Power States it supports with no Power value, in which
+case a Consumer learns what the Component can do but not what each state
+costs. A system-wide entry applies to every Component that has no
+per-Component entry. A Component that has neither a per-Component entry
+nor a system-wide entry has unknown capabilities, not zero Power.<a href="#section-5-3" class="pilcrow">¶</a></p>
+<p id="section-5-4">Where present, nominal-power is the Power a Component is expected to
+draw in a Power State, and max-power is the rated per-state ceiling, in
+the spirit of Nameplate Power. Both are static approximations rather
+than measurements, like the transition times: the Power actually drawn,
+especially in power-state-on, depends on the offered load, the operating
+temperature, and other environmental conditions, and is therefore
+network-specific and time-varying.<a href="#section-5-4" class="pilcrow">¶</a></p>
+<p id="section-5-5">A Component that supports a Power Cap
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span> can also advertise, in
+supported-power-cap, the range of limits it accepts. With
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, an operator or a controller
+requests a Power Cap, and the Device enforces it as requested or at the
+closest value that the Component supports, but the requester cannot
+learn that range in advance. This document fills that gap. The limits
+are in milliwatts, the unit of the Power Cap in
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>. The range applies to the
+Component as a whole, not to a particular Power State. As for the Power
+Cap of <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, a limit applies to the
+Power that the Component receives, including the Power of the Components
+that it contains, unlike the <code>nominal-power</code> and <code>max-power</code> values
+advertised in this document, which exclude them.<a href="#section-5-5" class="pilcrow">¶</a></p>
+<div id="tree">
+<section id="section-5.1">
+        <h3 id="name-tree-structure">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-tree-structure" class="section-name selfRef">Tree Structure</a>
+        </h3>
+<p id="section-5.1-1">The following tree diagram uses the notation defined in <span>[<a href="#RFC8340" class="cite xref">RFC8340</a>]</span>.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<div class="lang-yangtree sourcecode" id="section-5.1-2">
+<pre>
+module: ietf-power-state-capabilities
+
+  augment /sysc:system-capabilities:
+    +--ro power-state-capabilities
+       +--ro supported-power-state* [power-state]
+       |  +--ro power-state           identityref
+       |  +--ro nominal-power?        uint64
+       |  +--ro max-power?            uint64
+       |  +--ro typical-exit-time?    transition-time-ms
+       |  +--ro max-exit-time?        transition-time-ms
+       |  +--ro typical-entry-time?   transition-time-ms
+       |  +--ro max-entry-time?       transition-time-ms
+       +--ro supported-power-cap
+          +--ro min-limit?   uint64
+          +--ro max-limit?   uint64
+  augment /sysc:system-capabilities/sysc:datastore-capabilities
+            /sysc:per-node-capabilities:
+    +--ro power-state-capabilities
+       +--ro supported-power-state* [power-state]
+       |  +--ro power-state           identityref
+       |  +--ro nominal-power?        uint64
+       |  +--ro max-power?            uint64
+       |  +--ro typical-exit-time?    transition-time-ms
+       |  +--ro max-exit-time?        transition-time-ms
+       |  +--ro typical-entry-time?   transition-time-ms
+       |  +--ro max-entry-time?       transition-time-ms
+       +--ro supported-power-cap
+          +--ro min-limit?   uint64
+          +--ro max-limit?   uint64
+</pre><a href="#section-5.1-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="module">
+<section id="section-5.2">
+        <h3 id="name-yang-module">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-yang-module" class="section-name selfRef">YANG Module</a>
+        </h3>
+<p id="section-5.2-1">This module imports the system capabilities module of <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span> and
+the ietf-power-and-energy-types module of
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, for its <code>power-state</code>
+identities. It also imports the ietf-yang-semver module of
+<span>[<a href="#I-D.ietf-netmod-yang-semver" class="cite xref">I-D.ietf-netmod-yang-semver</a>]</span>, to carry the version of each module
+revision.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<div class="breakable lang-yang sourcecode" id="section-5.2-2">
+<pre>&lt;CODE BEGINS&gt; file "ietf-power-state-capabilities@2026-12-11.yang"
+
+module ietf-power-state-capabilities {
+  yang-version 1.1;
+  namespace
+    "urn:ietf:params:xml:ns:yang:ietf-power-state-capabilities";
+  prefix pscap;
+
+  import ietf-system-capabilities {
+    prefix sysc;
+    reference
+      "RFC 9196: YANG Modules Describing Capabilities for Systems
+       and Datastore Update Notifications";
+  }
+  import ietf-yang-semver {
+    prefix ysv;
+    reference
+      "I-D.ietf-netmod-yang-semver: YANG Semantic Versioning";
+  }
+  import ietf-power-and-energy-types {
+    prefix pe-types;
+    reference
+      "I-D.ietf-green-power-and-energy-yang: Power and Energy YANG
+       Module";
+  }
+
+  organization
+    "IETF GREEN (Getting Ready for Energy-Efficient Networking)
+     Working Group";
+  contact
+    "WG Web:   &lt;https://datatracker.ietf.org/wg/green/&gt;
+     WG List:  &lt;mailto:green@ietf.org&gt;
+     Author:   Benoit Claise &lt;mailto:benoit@everything-ops.net&gt;
+     Author:   Nils Warnke &lt;mailto:Nils.Warnke@telekom.de&gt;
+     Author:   Reshad Rahman &lt;mailto:reshad@yahoo.com&gt;
+     Author:   Gen Chen &lt;mailto:chengen@huawei.com&gt;
+     Author:   Gary Woodward
+               &lt;mailto:gary.woodward1@virginmediao2.co.uk&gt;";
+  description
+    "This module augments the system capabilities model defined in
+     RFC 9196 to allow a server to advertise, per hardware Component,
+     the set of Power States that the Component supports together
+     with a static characterization of each such state (the
+     expected and maximum Power the Component draws in it, and the
+     time to enter and exit it), as well as the range of Power Cap
+     limits that the Component accepts.
+
+     The capability is anchored, via the RFC 9196 per-node capability
+     mechanism, to a Component of the hardware inventory defined in
+     RFC 8348. It reuses the 'power-state' identities defined in
+     ietf-power-and-energy-types.
+
+     Copyright (c) 2026 IETF Trust and the persons identified as
+     authors of the code. All rights reserved.
+
+     Redistribution and use in source and binary forms, with or
+     without modification, is permitted pursuant to, and subject to
+     the license terms contained in, the Revised BSD License set
+     forth in Section 4.c of the IETF Trust's Legal Provisions
+     Relating to IETF Documents
+     (https://trustee.ietf.org/license-info).
+
+     This version of this YANG module is part of RFC XXXX
+     (https://www.rfc-editor.org/info/rfcXXXX); see the RFC itself
+     for full legal notices.";
+
+  // RFC Ed.: update the ysv:version to "1.0.0" at publication
+  // and remove this note.
+  revision 2026-12-11 {
+    ysv:version "0.1.0";
+    description
+      "Initial revision.";
+    reference
+      "RFC XXXX: A YANG Data Model for Power State Capability
+       Discovery";
+  }
+
+  typedef transition-time-ms {
+    type uint32;
+    units "milliseconds";
+    description
+      "The duration of a transition between Power States, in
+       milliseconds. The specific Power States and the direction
+       are given by the leaf that uses this type.";
+  }
+
+  grouping power-state-capability {
+    description
+      "Static characterization of the Power States that a Component
+       supports, and of the range of Power Cap limits that it
+       accepts. This grouping is reusable: it is used both at the
+       system-wide level and at the per-Component level of the
+       RFC 9196 capabilities model.";
+
+    list supported-power-state {
+      key "power-state";
+      description
+        "The set of Power States supported by the Component, with one
+         entry per supported state.";
+
+      leaf power-state {
+        type identityref {
+          base pe-types:power-state;
+        }
+        description
+          "A Power State that the Component supports,
+           identified by an identity derived from the
+           'power-state' base identity of
+           ietf-power-and-energy-types (for example
+           'power-state-on', 'power-state-off', or
+           'power-state-sleep'). Additional low-power depths are
+           represented by further identities derived from
+           'power-state-sleep'.";
+      }
+
+      leaf nominal-power {
+        type uint64;
+        units "milliwatts";
+        description
+          "The nominal Power drawn by the Component while it
+           is in this Power State. It is the Power of this
+           Component alone, excluding the Power of its child
+           Components in the RFC 8348 hardware hierarchy.
+           The Power Savings Potential of a low-power state is
+           the difference between the 'nominal-power' of
+           'power-state-on' and the 'nominal-power' of that
+           low-power state.";
+      }
+
+      leaf max-power {
+        type uint64;
+        units "milliwatts";
+        description
+          "The maximum sustained (continuous) Power that the
+           Component may draw while in this Power State: a rated
+           ceiling for this particular state, not a transient or
+           inrush peak. Like 'nominal-power', it excludes the
+           Power of the Component's child Components. It is the
+           per-Power-State counterpart of the Component's
+           Nameplate Power; for 'power-state-on', the most
+           power-consuming Power State, it is less than or equal
+           to that Nameplate Power when the latter is reported,
+           except for a Component that provides Power, such as a
+           power supply, whose Nameplate Power is its rated
+           provided Power.";
+      }
+
+      leaf typical-exit-time {
+        type transition-time-ms;
+        description
+          "The typical time to transition the Component from this
+           Power State back to 'power-state-on', under normal
+           conditions, measured from when the transition to
+           'power-state-on' is initiated until the Component is
+           fully operational (able to carry traffic). It is a key
+           input when weighing the Power a low-power state saves
+           against the service impact of the delay to leave it.
+           Not meaningful for 'power-state-on'.";
+      }
+
+      leaf max-exit-time {
+        type transition-time-ms;
+        description
+          "The worst-case time to transition the Component from
+           this Power State back to 'power-state-on'. It bounds the
+           service-restoration delay an operator must budget for; a
+           state is usable for hitless operation only if this value
+           is within the applicable threshold. Not meaningful for
+           'power-state-on'.";
+      }
+
+      leaf typical-entry-time {
+        type transition-time-ms;
+        description
+          "The typical time to transition the Component from
+           'power-state-on' into this Power State, under normal
+           conditions. Together with the exit time it determines
+           the minimum idle interval for which entering this state
+           is worthwhile. Not meaningful for 'power-state-on'.";
+      }
+
+      leaf max-entry-time {
+        type transition-time-ms;
+        description
+          "The worst-case time to transition the Component from
+           'power-state-on' into this Power State. Not meaningful
+           for 'power-state-on'.";
+      }
+    }
+
+    container supported-power-cap {
+      description
+        "The range of Power Cap limits that the Component accepts
+         for the requested Power Cap of ietf-power-and-energy. The
+         Device enforces a requested limit, or the closest value
+         that the Component supports; this range tells a Consumer,
+         before making the request, which limits are supported. It
+         applies to the Component as a whole, not to a particular
+         Power State. As for the Power Cap of
+         ietf-power-and-energy, a limit applies to the Power that
+         the Component receives, including the Power of the
+         Components that it contains, unlike 'nominal-power' and
+         'max-power'. The leaves are absent when the Component does
+         not support a Power Cap or when the range is not known.";
+      leaf min-limit {
+        type uint64;
+        units "milliwatts";
+        description
+          "The lowest Power Cap limit that the Component accepts.";
+      }
+      leaf max-limit {
+        type uint64;
+        units "milliwatts";
+        must "not(../min-limit) or . &gt;= ../min-limit" {
+          error-message
+            "max-limit must be greater than or equal to min-limit.";
+        }
+        description
+          "The highest Power Cap limit that the Component accepts.";
+      }
+    }
+  }
+
+  augment "/sysc:system-capabilities" {
+    description
+      "System-wide Power State and Power Cap capabilities that apply
+       to each Component unless overridden by a per-Component
+       entry.";
+    container power-state-capabilities {
+      description
+        "Default Power State and Power Cap capabilities of each
+         Component that has no per-Component entry. These are the
+         figures of an individual Component, not a total for the
+         Device.";
+      uses power-state-capability;
+    }
+  }
+
+  augment "/sysc:system-capabilities"
+        + "/sysc:datastore-capabilities"
+        + "/sysc:per-node-capabilities" {
+    description
+      "Per-Component Power State and Power Cap capabilities. The
+       'node-selector' of the enclosing RFC 9196
+       'per-node-capabilities' entry selects
+       the Component to which these capabilities apply, typically a
+       '/hw:hardware/hw:component' entry of RFC 8348.";
+    container power-state-capabilities {
+      description
+        "Power State and Power Cap capabilities of the selected
+         Component(s).";
+      uses power-state-capability;
+    }
+  }
+}
+
+&lt;CODE ENDS&gt;</pre><a href="#section-5.2-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="op">
+<section id="section-6">
+      <h2 id="name-operational-considerations">
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-operational-considerations" class="section-name selfRef">Operational Considerations</a>
+      </h2>
+<p id="section-6-1">Per-Component coverage may be partial: a Device <span class="bcp14">MAY</span> advertise Power
+State capabilities for some Components and not others (incremental
+deployment). A Component is covered if it has a per-Component entry or
+if a system-wide entry applies to it. A total <code>nominal-power</code> or
+<code>max-power</code> obtained by summing the Components is therefore complete
+only when every Component in the relevant <span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span> subtree is
+covered; otherwise it is a lower bound. A Consumer can determine
+coverage by comparing the per-Component entries, and the system-wide
+entry if present, against the <span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span> hardware inventory.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-2">On a modular Device, inserting, removing, or replacing a Component, such
+as a line card or a transceiver, changes the per-Component entries: the
+Device adds, removes, or updates them in the operational state
+datastore. A Consumer that relies on the advertised per-Component
+capabilities therefore reads them again when the hardware inventory
+changes, for example on the hardware-state-change notification of
+<span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span>, which is generated when /hardware/last-change changes, or
+through a YANG-Push on-change subscription <span>[<a href="#RFC8641" class="cite xref">RFC8641</a>]</span>.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-3">The time to enter and to exit a Power State can be significant and
+varies between Components and between states, and it constrains how a
+state can be used: a state that saves substantial Power but is slow to
+exit may be unusable for a Component carrying latency-sensitive traffic,
+for example a transition that must complete within milliseconds to be
+hitless, or a line card whose 30-second return to full operation would
+breach a service-level agreement. An Energy Management System should
+weigh the exit time (and, for short idle windows, the entry time)
+against the Energy Saving before selecting a low-power state. In
+particular, it should compare <code>max-exit-time</code> against the applicable
+restoration or latency threshold: a Power State whose Energy Saving is
+attractive but whose exit time exceeds that threshold should not be
+selected.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<p id="section-6-4">An operator <span class="bcp14">MUST</span> treat <code>nominal-power</code> as a planning baseline, not as a
+measurement. Where a rated figure is unavailable, or too coarse for a
+given purpose, a more precise value can be obtained by measurement: an
+Energy Management System can observe the measured net Power of
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, that is,
+power/received/instantaneous-power minus
+power/provided/instantaneous-power, while the Component is in the
+corresponding Power State, and use it to supply or refine the advertised
+value. The measured net Power of a Component includes the Power of the
+Components that it contains, for example a line card and its
+transceivers. It is therefore compared with the sum of the
+<code>nominal-power</code> values that the Component and the Components that it
+contains advertise with the module defined in this document.<a href="#section-6-4" class="pilcrow">¶</a></p>
+<p id="section-6-5">The dynamic, load-dependent Power Savings Potential that a real-time
+path placement acts upon is out of scope for this static capability
+model. In a distributed path-computation architecture the IGP is the
+channel (e.g., <span>[<a href="#I-D.many-teas-power-steering" class="cite xref">I-D.many-teas-power-steering</a>]</span> /
+<span>[<a href="#I-D.many-lsr-power-group" class="cite xref">I-D.many-lsr-power-group</a>]</span>), but because a Link State Database
+tolerates only slowly-changing state those encodings propose to carry a
+static or dampened value rather than the real-time one; a controller in
+a centralized architecture can instead collect the real-time value via
+telemetry. This document supplies the stable capability baseline on
+which those mechanisms build.<a href="#section-6-5" class="pilcrow">¶</a></p>
+<p id="section-6-6">A Component being capable of entering a low-power Power State does not
+make it eligible to do so. A Consumer <span class="bcp14">MUST NOT</span> assume that a supported
+low-power Power State may be entered at any given moment. Eligibility is
+operator policy, for example excluding Components needed for N+1
+protection, resilience or reserved capacity. It is a runtime decision,
+taken by the Consumer's policy and configured through the control side
+of the Power and Energy YANG module (e.g., a write to the admin leaf,
+which the Device may accept or reject). Such policy is deliberately not
+part of this static capability model and is out of scope here.<a href="#section-6-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="open-issues">
+<section id="section-7">
+      <h2 id="name-open-issues">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+      </h2>
+<p id="section-7-1">This section is to be removed before publication.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7-2.1">
+          <p id="section-7-2.1.1">Power State Set membership: <span>[<a href="#I-D.ietf-green-framework" class="cite xref">I-D.ietf-green-framework</a>]</span> lists, among
+the capabilities to discover, whether an Energy Object supports
+multiple Power State Sets. This module advertises the supported Power
+States as identities derived from the power-state base identity of
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, which today defines only the
+Power States of the IEEE 1621 Power State Set, each derived directly
+from that base identity. Nothing in the advertised data therefore
+indicates to which Power State Set a Power State belongs, or whether a
+Component supports more than one Power State Set. Options include:<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-7-2.1.2.1">
+              <p id="section-7-2.1.2.1.1">revisiting, in <span>[<a href="#I-D.ietf-green-framework" class="cite xref">I-D.ietf-green-framework</a>]</span>, the need to discover
+  whether an Energy Object supports multiple Power State Sets;<a href="#section-7-2.1.2.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-7-2.1.2.2">
+              <p id="section-7-2.1.2.2.1">stating that a single Power State Set, IEEE 1621, is supported for
+  now;<a href="#section-7-2.1.2.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-7-2.1.2.3">
+              <p id="section-7-2.1.2.3.1">defining in <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span> one base
+  identity per Power State Set, from which its Power States derive, so
+  that this module needs no change;<a href="#section-7-2.1.2.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-7-2.1.2.4">
+              <p id="section-7-2.1.2.4.1">adding a Power State Set indication to this module.<a href="#section-7-2.1.2.4.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-7-2.1.3">
+To be discussed with the Working Group.<a href="#section-7-2.1.3" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+</section>
+</div>
+<div id="implementation-status">
+<section id="section-8">
+      <h2 id="name-implementation-status">
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-implementation-status" class="section-name selfRef">Implementation Status</a>
+      </h2>
+<p id="section-8-1">Note to the RFC Editor: please remove this section and the reference to
+<span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span> before publication.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2">Arrcus implemented the ietf-power-state-capabilities YANG module of
+draft-claise-green-capability-discovery-04 in its ArcOS software. The
+capabilities are advertised per Component with the system capabilities
+mechanism of <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span>, in the operational datastore <span>[<a href="#RFC8342" class="cite xref">RFC8342</a>]</span>.<a href="#section-8-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="security">
+<section id="section-9">
+      <h2 id="name-security-considerations">
+<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+      </h2>
+<p id="section-9-1">This section is modeled after the template described in Section 3.7.1 of
+<span>[<a href="#RFC9907" class="cite xref">RFC9907</a>]</span>.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<p id="section-9-2">The "ietf-power-state-capabilities" YANG module defines a data model
+that is designed to be accessed via YANG-based management protocols,
+such as the Network Configuration Protocol (NETCONF) <span>[<a href="#RFC6241" class="cite xref">RFC6241</a>]</span> and
+RESTCONF <span>[<a href="#RFC8040" class="cite xref">RFC8040</a>]</span>. These YANG-based management protocols (1) have to
+use a secure transport layer (e.g., Secure Shell (SSH) <span>[<a href="#RFC4252" class="cite xref">RFC4252</a>]</span>, TLS
+<span>[<a href="#RFC9846" class="cite xref">RFC9846</a>]</span>, and QUIC <span>[<a href="#RFC9000" class="cite xref">RFC9000</a>]</span>) and (2) have to use mutual
+authentication.<a href="#section-9-2" class="pilcrow">¶</a></p>
+<p id="section-9-3">The Network Configuration Access Control Model (NACM) <span>[<a href="#RFC8341" class="cite xref">RFC8341</a>]</span>
+provides the means to restrict access for particular NETCONF or RESTCONF
+users to a preconfigured subset of all available NETCONF or RESTCONF
+protocol operations and content.<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-4">Some of the readable data nodes in this YANG module may be considered
+sensitive or vulnerable in some network environments. It is thus
+important to control read access (e.g., via get, get-config, or
+notification) to these data nodes. Specifically, the following subtrees
+and data nodes have particular sensitivities/vulnerabilities:<a href="#section-9-4" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-9-5">
+        <dt id="section-9-5.1">power-state-capabilities:</dt>
+        <dd style="margin-left: 1.5em" id="section-9-5.2">
+          <p id="section-9-5.2.1">the set of Power States a Component supports and the nominal Power of
+  each reveal which Components of a Device can be placed into a
+  low-power state and how much Power that would save. An attacker with
+  read access to this information can identify the resources whose
+  repeated forced wake-up would cause the greatest Energy or thrashing
+  amplification, or whose sleeping would most usefully be prevented to
+  degrade capacity. This is the same exposure noted for the
+  corresponding routing advertisements in <span>[<a href="#I-D.many-lsr-power-group" class="cite xref">I-D.many-lsr-power-group</a>]</span>.<a href="#section-9-5.2.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-9-5.3">max-exit-time, and the other transition times:</dt>
+        <dd style="margin-left: 1.5em" id="section-9-5.4">
+          <p id="section-9-5.4.1">where advertised, they reveal how long each Component takes to return
+  to service, which an attacker can use to time forced wake-ups for
+  maximum disruption or to single out the Components most costly to
+  wake.<a href="#section-9-5.4.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
+</dl>
+<p id="section-9-6">Read access to these nodes <span class="bcp14">SHOULD</span> be restricted. When the capability is
+distributed as a YANG instance data file <span>[<a href="#RFC9195" class="cite xref">RFC9195</a>]</span>, the file <span class="bcp14">SHOULD</span> be
+handled with the same care as other platform capability inventories.<a href="#section-9-6" class="pilcrow">¶</a></p>
+<p id="section-9-7">The transition times advertised here also help a requester, or a Device,
+to detect Power State change requests that arrive faster than a
+Component can complete a transition, a risk described in the Security
+Considerations of <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>.<a href="#section-9-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="iana">
+<section id="section-10">
+      <h2 id="name-iana-considerations">
+<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-10-1">This document requests IANA to register the following URI in the "ns"
+subregistry of the "IETF XML Registry" <span>[<a href="#RFC3688" class="cite xref">RFC3688</a>]</span>:<a href="#section-10-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-10-2">
+<pre>
+   URI:  urn:ietf:params:xml:ns:yang:ietf-power-state-capabilities
+   Registrant Contact:  The IESG.
+   XML:  N/A; the requested URI is an XML namespace.
+</pre><a href="#section-10-2" class="pilcrow">¶</a>
+</div>
+<p id="section-10-3">This document requests IANA to register the following YANG module in the
+"YANG Module Names" subregistry <span>[<a href="#RFC6020" class="cite xref">RFC6020</a>]</span> within the "YANG Parameters"
+registry:<a href="#section-10-3" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-10-4">
+<pre>
+   Name:       ietf-power-state-capabilities
+   Namespace:  urn:ietf:params:xml:ns:yang:ietf-power-state-capabilities
+   Prefix:     pscap
+   Reference:  RFC XXXX
+</pre><a href="#section-10-4" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="ack">
+<section id="section-11">
+      <h2 id="name-acknowledgments">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
+      </h2>
+<p id="section-11-1">This work builds directly on the Power and Energy YANG module, on the
+terminology of <span>[<a href="#I-D.ietf-green-terminology" class="cite xref">I-D.ietf-green-terminology</a>]</span>, and on the system
+capabilities framework of RFC 9196.<a href="#section-11-1" class="pilcrow">¶</a></p>
+<p id="section-11-2">The separation between static manufacturer data and live operational
+readings, and the idea of delivering that static data as a YANG instance
+data file, were introduced in <span>[<a href="#I-D.opsawg-poweff" class="cite xref">I-D.opsawg-poweff</a>]</span>. This document
+realizes that intent using standardized mechanisms: anchoring to
+<span>[<a href="#RFC8348" class="cite xref">RFC8348</a>]</span>, augmenting <span>[<a href="#RFC9196" class="cite xref">RFC9196</a>]</span>, and pre-deployment delivery per
+<span>[<a href="#RFC9195" class="cite xref">RFC9195</a>]</span>.<a href="#section-11-2" class="pilcrow">¶</a></p>
+<p id="section-11-3">The authors thank Marisol Palmero, Qin Wu, Tony Li, Kim Mundel, Luis
+Miguel Contreras Murillo, and Chongfeng Xie for their reviews and
+comments on this work.<a href="#section-11-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-combined-references">
+<section id="section-12">
+      <h2 id="name-references">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-references" class="section-name selfRef">References</a>
+      </h2>
+<div id="sec-normative-references">
+<section id="section-12.1">
+        <h3 id="name-normative-references">
+<a href="#section-12.1" class="section-number selfRef">12.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+        </h3>
+<dl class="references">
+<dt id="I-D.ietf-green-power-and-energy-yang">[I-D.ietf-green-power-and-energy-yang]</dt>
+        <dd>
+<span class="refAuthor">Claise, B.</span>, <span class="refAuthor">Chen, G.</span>, <span class="refAuthor">Palmero, M. P.</span>, and <span class="refAuthor">J. Lindblad</span>, <span class="refTitle">"Power and Energy YANG Module"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-green-power-and-energy-yang-07</span>, <time datetime="2026-12-09" class="refDate">9 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-green-power-and-energy-yang-07">https://datatracker.ietf.org/doc/html/draft-ietf-green-power-and-energy-yang-07</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-green-terminology">[I-D.ietf-green-terminology]</dt>
+        <dd>
+<span class="refAuthor">Chen, G.</span>, <span class="refAuthor">Boucadair, M.</span>, <span class="refAuthor">Wu, Q.</span>, <span class="refAuthor">Contreras, L. M.</span>, and <span class="refAuthor">M. P. Palmero</span>, <span class="refTitle">"Terminology for Energy Efficiency Network Management"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-green-terminology-03</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-green-terminology-03">https://datatracker.ietf.org/doc/html/draft-ietf-green-terminology-03</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-netmod-yang-semver">[I-D.ietf-netmod-yang-semver]</dt>
+        <dd>
+<span class="refAuthor">Clarke, J.</span>, <span class="refAuthor">Wilton, R.</span>, <span class="refAuthor">Rahman, R.</span>, <span class="refAuthor">Lengyel, B.</span>, <span class="refAuthor">Sterne, J.</span>, and <span class="refAuthor">B. Claise</span>, <span class="refTitle">"YANG Semantic Versioning"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-netmod-yang-semver-29</span>, <time datetime="2026-10-06" class="refDate">6 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-netmod-yang-semver-29">https://datatracker.ietf.org/doc/html/draft-ietf-netmod-yang-semver-29</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC2119">[RFC2119]</dt>
+        <dd>
+<span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC3688">[RFC3688]</dt>
+        <dd>
+<span class="refAuthor">Mealling, M.</span>, <span class="refTitle">"The IETF XML Registry"</span>, <span class="seriesInfo">BCP 81</span>, <span class="seriesInfo">RFC 3688</span>, <span class="seriesInfo">DOI 10.17487/RFC3688</span>, <time datetime="2004-01" class="refDate">January 2004</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3688">https://www.rfc-editor.org/rfc/rfc3688</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6020">[RFC6020]</dt>
+        <dd>
+<span class="refAuthor">Bjorklund, M., Ed.</span>, <span class="refTitle">"YANG - A Data Modeling Language for the Network Configuration Protocol (NETCONF)"</span>, <span class="seriesInfo">RFC 6020</span>, <span class="seriesInfo">DOI 10.17487/RFC6020</span>, <time datetime="2010-10" class="refDate">October 2010</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6020">https://www.rfc-editor.org/rfc/rfc6020</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7950">[RFC7950]</dt>
+        <dd>
+<span class="refAuthor">Bjorklund, M., Ed.</span>, <span class="refTitle">"The YANG 1.1 Data Modeling Language"</span>, <span class="seriesInfo">RFC 7950</span>, <span class="seriesInfo">DOI 10.17487/RFC7950</span>, <time datetime="2016-08" class="refDate">August 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7950">https://www.rfc-editor.org/rfc/rfc7950</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8174">[RFC8174]</dt>
+        <dd>
+<span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8341">[RFC8341]</dt>
+        <dd>
+<span class="refAuthor">Bierman, A.</span> and <span class="refAuthor">M. Bjorklund</span>, <span class="refTitle">"Network Configuration Access Control Model"</span>, <span class="seriesInfo">STD 91</span>, <span class="seriesInfo">RFC 8341</span>, <span class="seriesInfo">DOI 10.17487/RFC8341</span>, <time datetime="2018-03" class="refDate">March 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8341">https://www.rfc-editor.org/rfc/rfc8341</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8348">[RFC8348]</dt>
+        <dd>
+<span class="refAuthor">Bierman, A.</span>, <span class="refAuthor">Bjorklund, M.</span>, <span class="refAuthor">Dong, J.</span>, and <span class="refAuthor">D. Romascanu</span>, <span class="refTitle">"A YANG Data Model for Hardware Management"</span>, <span class="seriesInfo">RFC 8348</span>, <span class="seriesInfo">DOI 10.17487/RFC8348</span>, <time datetime="2018-03" class="refDate">March 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8348">https://www.rfc-editor.org/rfc/rfc8348</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9196">[RFC9196]</dt>
+      <dd>
+<span class="refAuthor">Lengyel, B.</span>, <span class="refAuthor">Clemm, A.</span>, and <span class="refAuthor">B. Claise</span>, <span class="refTitle">"YANG Modules Describing Capabilities for Systems and Datastore Update Notifications"</span>, <span class="seriesInfo">RFC 9196</span>, <span class="seriesInfo">DOI 10.17487/RFC9196</span>, <time datetime="2022-02" class="refDate">February 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9196">https://www.rfc-editor.org/rfc/rfc9196</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+<div id="sec-informative-references">
+<section id="section-12.2">
+        <h3 id="name-informative-references">
+<a href="#section-12.2" class="section-number selfRef">12.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+        </h3>
+<dl class="references">
+<dt id="I-D.ietf-green-framework">[I-D.ietf-green-framework]</dt>
+        <dd>
+<span class="refAuthor">Claise, B.</span>, <span class="refAuthor">Contreras, L. M.</span>, <span class="refAuthor">Lindblad, J.</span>, <span class="refAuthor">Palmero, M. P.</span>, <span class="refAuthor">Stephan, E.</span>, and <span class="refAuthor">Q. Wu</span>, <span class="refTitle">"Framework for Energy Efficiency Management"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-green-framework-03</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-green-framework-03">https://datatracker.ietf.org/doc/html/draft-ietf-green-framework-03</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-green-use-cases">[I-D.ietf-green-use-cases]</dt>
+        <dd>
+<span class="refAuthor">Stephan, E.</span>, <span class="refAuthor">Palmero, M. P.</span>, <span class="refAuthor">Claise, B.</span>, <span class="refAuthor">Wu, Q.</span>, <span class="refAuthor">Contreras, L. M.</span>, <span class="refAuthor">Bernardos, C. J.</span>, and <span class="refAuthor">X. Chen</span>, <span class="refTitle">"Use Cases for Energy Efficiency Management"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-green-use-cases-02</span>, <time datetime="2026-08-07" class="refDate">7 August 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-green-use-cases-02">https://datatracker.ietf.org/doc/html/draft-ietf-green-use-cases-02</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.ietf-netconf-yp-transport-capabilities">[I-D.ietf-netconf-yp-transport-capabilities]</dt>
+        <dd>
+<span class="refAuthor">Wu, Q.</span>, <span class="refAuthor">Ma, Q.</span>, <span class="refAuthor">Feng, A. H.</span>, and <span class="refAuthor">T. Graf</span>, <span class="refTitle">"YANG Notification Transport Capabilities"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-netconf-yp-transport-capabilities-10</span>, <time datetime="2026-12-08" class="refDate">8 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-netconf-yp-transport-capabilities-10">https://datatracker.ietf.org/doc/html/draft-ietf-netconf-yp-transport-capabilities-10</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.many-lsr-power-group">[I-D.many-lsr-power-group]</dt>
+        <dd>
+<span class="refAuthor">Barth, C.</span>, <span class="refAuthor">Li, T.</span>, <span class="refAuthor">Beeram, V. P.</span>, and <span class="refAuthor">R. P. Bonica</span>, <span class="refTitle">"IS-IS Support For The Power Conserving Path Placement Strategy (PCPPS)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-many-lsr-power-group-04</span>, <time datetime="2026-09-30" class="refDate">30 September 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-many-lsr-power-group-04">https://datatracker.ietf.org/doc/html/draft-many-lsr-power-group-04</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.many-teas-power-steering">[I-D.many-teas-power-steering]</dt>
+        <dd>
+<span class="refAuthor">Barth, C.</span>, <span class="refAuthor">Li, T.</span>, <span class="refAuthor">Beeram, V. P.</span>, and <span class="refAuthor">R. P. Bonica</span>, <span class="refTitle">"A Power Conserving Path Placement Strategy (PCPPS)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-many-teas-power-steering-02</span>, <time datetime="2026-09-09" class="refDate">9 September 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-many-teas-power-steering-02">https://datatracker.ietf.org/doc/html/draft-many-teas-power-steering-02</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.opsawg-poweff">[I-D.opsawg-poweff]</dt>
+        <dd>
+<span class="refAuthor">Lindblad, J.</span>, <span class="refAuthor">Mitrovic, S.</span>, <span class="refAuthor">Palmero, M. P.</span>, and <span class="refAuthor">G. Salgueiro</span>, <span class="refTitle">"Power and Energy Efficiency"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-opsawg-poweff-01</span>, <time datetime="2024-05-07" class="refDate">7 May 2024</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-opsawg-poweff-01">https://datatracker.ietf.org/doc/html/draft-opsawg-poweff-01</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC4252">[RFC4252]</dt>
+        <dd>
+<span class="refAuthor">Ylonen, T.</span> and <span class="refAuthor">C. Lonvick, Ed.</span>, <span class="refTitle">"The Secure Shell (SSH) Authentication Protocol"</span>, <span class="seriesInfo">RFC 4252</span>, <span class="seriesInfo">DOI 10.17487/RFC4252</span>, <time datetime="2006-01" class="refDate">January 2006</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4252">https://www.rfc-editor.org/rfc/rfc4252</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC6241">[RFC6241]</dt>
+        <dd>
+<span class="refAuthor">Enns, R., Ed.</span>, <span class="refAuthor">Bjorklund, M., Ed.</span>, <span class="refAuthor">Schoenwaelder, J., Ed.</span>, and <span class="refAuthor">A. Bierman, Ed.</span>, <span class="refTitle">"Network Configuration Protocol (NETCONF)"</span>, <span class="seriesInfo">RFC 6241</span>, <span class="seriesInfo">DOI 10.17487/RFC6241</span>, <time datetime="2011-06" class="refDate">June 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6241">https://www.rfc-editor.org/rfc/rfc6241</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7942">[RFC7942]</dt>
+        <dd>
+<span class="refAuthor">Sheffer, Y.</span> and <span class="refAuthor">A. Farrel</span>, <span class="refTitle">"Improving Awareness of Running Code: The Implementation Status Section"</span>, <span class="seriesInfo">BCP 205</span>, <span class="seriesInfo">RFC 7942</span>, <span class="seriesInfo">DOI 10.17487/RFC7942</span>, <time datetime="2016-07" class="refDate">July 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7942">https://www.rfc-editor.org/rfc/rfc7942</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7951">[RFC7951]</dt>
+        <dd>
+<span class="refAuthor">Lhotka, L.</span>, <span class="refTitle">"JSON Encoding of Data Modeled with YANG"</span>, <span class="seriesInfo">RFC 7951</span>, <span class="seriesInfo">DOI 10.17487/RFC7951</span>, <time datetime="2016-08" class="refDate">August 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7951">https://www.rfc-editor.org/rfc/rfc7951</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8040">[RFC8040]</dt>
+        <dd>
+<span class="refAuthor">Bierman, A.</span>, <span class="refAuthor">Bjorklund, M.</span>, and <span class="refAuthor">K. Watsen</span>, <span class="refTitle">"RESTCONF Protocol"</span>, <span class="seriesInfo">RFC 8040</span>, <span class="seriesInfo">DOI 10.17487/RFC8040</span>, <time datetime="2017-01" class="refDate">January 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8040">https://www.rfc-editor.org/rfc/rfc8040</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8340">[RFC8340]</dt>
+        <dd>
+<span class="refAuthor">Bjorklund, M.</span> and <span class="refAuthor">L. Berger, Ed.</span>, <span class="refTitle">"YANG Tree Diagrams"</span>, <span class="seriesInfo">BCP 215</span>, <span class="seriesInfo">RFC 8340</span>, <span class="seriesInfo">DOI 10.17487/RFC8340</span>, <time datetime="2018-03" class="refDate">March 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8340">https://www.rfc-editor.org/rfc/rfc8340</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8342">[RFC8342]</dt>
+        <dd>
+<span class="refAuthor">Bjorklund, M.</span>, <span class="refAuthor">Schoenwaelder, J.</span>, <span class="refAuthor">Shafer, P.</span>, <span class="refAuthor">Watsen, K.</span>, and <span class="refAuthor">R. Wilton</span>, <span class="refTitle">"Network Management Datastore Architecture (NMDA)"</span>, <span class="seriesInfo">RFC 8342</span>, <span class="seriesInfo">DOI 10.17487/RFC8342</span>, <time datetime="2018-03" class="refDate">March 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8342">https://www.rfc-editor.org/rfc/rfc8342</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8641">[RFC8641]</dt>
+        <dd>
+<span class="refAuthor">Clemm, A.</span> and <span class="refAuthor">E. Voit</span>, <span class="refTitle">"Subscription to YANG Notifications for Datastore Updates"</span>, <span class="seriesInfo">RFC 8641</span>, <span class="seriesInfo">DOI 10.17487/RFC8641</span>, <time datetime="2019-09" class="refDate">September 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8641">https://www.rfc-editor.org/rfc/rfc8641</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8792">[RFC8792]</dt>
+        <dd>
+<span class="refAuthor">Watsen, K.</span>, <span class="refAuthor">Auerswald, E.</span>, <span class="refAuthor">Farrel, A.</span>, and <span class="refAuthor">Q. Wu</span>, <span class="refTitle">"Handling Long Lines in Content of Internet-Drafts and RFCs"</span>, <span class="seriesInfo">RFC 8792</span>, <span class="seriesInfo">DOI 10.17487/RFC8792</span>, <time datetime="2020-06" class="refDate">June 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8792">https://www.rfc-editor.org/rfc/rfc8792</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9000">[RFC9000]</dt>
+        <dd>
+<span class="refAuthor">Iyengar, J., Ed.</span> and <span class="refAuthor">M. Thomson, Ed.</span>, <span class="refTitle">"QUIC: A UDP-Based Multiplexed and Secure Transport"</span>, <span class="seriesInfo">RFC 9000</span>, <span class="seriesInfo">DOI 10.17487/RFC9000</span>, <time datetime="2021-05" class="refDate">May 2021</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9000">https://www.rfc-editor.org/rfc/rfc9000</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9195">[RFC9195]</dt>
+        <dd>
+<span class="refAuthor">Lengyel, B.</span> and <span class="refAuthor">B. Claise</span>, <span class="refTitle">"A File Format for YANG Instance Data"</span>, <span class="seriesInfo">RFC 9195</span>, <span class="seriesInfo">DOI 10.17487/RFC9195</span>, <time datetime="2022-02" class="refDate">February 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9195">https://www.rfc-editor.org/rfc/rfc9195</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9846">[RFC9846]</dt>
+        <dd>
+<span class="refAuthor">Rescorla, E.</span>, <span class="refTitle">"The Transport Layer Security (TLS) Protocol Version 1.3"</span>, <span class="seriesInfo">RFC 9846</span>, <span class="seriesInfo">DOI 10.17487/RFC9846</span>, <time datetime="2026-07" class="refDate">July 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9846">https://www.rfc-editor.org/rfc/rfc9846</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9907">[RFC9907]</dt>
+      <dd>
+<span class="refAuthor">Bierman, A.</span>, <span class="refAuthor">Boucadair, M., Ed.</span>, and <span class="refAuthor">Q. Wu</span>, <span class="refTitle">"Guidelines for Authors and Reviewers of Documents Containing YANG Data Models"</span>, <span class="seriesInfo">BCP 216</span>, <span class="seriesInfo">RFC 9907</span>, <span class="seriesInfo">DOI 10.17487/RFC9907</span>, <time datetime="2026-03" class="refDate">March 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9907">https://www.rfc-editor.org/rfc/rfc9907</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+</dl>
+</section>
+</div>
+</section>
+</div>
+<div id="example">
+<section id="appendix-A">
+      <h2 id="name-power-capabilities-examples">
+<a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-power-capabilities-examples" class="section-name selfRef">Power Capabilities Examples</a>
+      </h2>
+<div id="example-interface">
+<section id="appendix-A.1">
+        <h3 id="name-interface-power-capability-">
+<a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-interface-power-capability-" class="section-name selfRef">Interface Power Capability Example</a>
+        </h3>
+<p id="appendix-A.1-1">The following JSON <span>[<a href="#RFC7951" class="cite xref">RFC7951</a>]</span> instance data shows the Power State
+capabilities of a single interface, the 100 Gigabit Ethernet port
+"HundredGigE0/0/1", whose pluggable transceiver module uses the QSFP28
+form factor (Quad Small Form-factor Pluggable, 28 Gb/s per lane),
+reported as a per-Component capability against the operational state
+datastore. It shows that the model applies at the interface level, the
+granularity that a traffic-engineering Consumer such as
+<span>[<a href="#I-D.many-teas-power-steering" class="cite xref">I-D.many-teas-power-steering</a>]</span> cares about. For simplicity, this
+example assumes that the inventory represents the port and its pluggable
+transceiver module as a single Component, so the Power reported is that
+of the port with its module. Where the transceiver is a separate
+Component (<a href="#d-anchor" class="auto internal xref">Section 3.2</a>), the figures are advertised on the transceiver
+Component and not on the port.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-2">The interface supports two of the IEEE 1621 Power States reused from
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>: <code>power-state-on</code> ("full power
+on"), drawing a nominal 3 W (<code>max-power</code> 4 W), and <code>power-state-sleep</code>
+("low-power state"), drawing a nominal 1 W (<code>max-power</code> 2 W). The
+transition times are optional and are omitted here; the line card
+example below shows them.<a href="#appendix-A.1-2" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A.1-3">
+<pre>
+========== NOTE: '\\' line wrapping per RFC 8792 ==========
+
+{
+  "ietf-system-capabilities:system-capabilities": {
+    "datastore-capabilities": [{
+      "datastore": "ietf-datastores:operational",
+      "per-node-capabilities": [{
+        "node-selector":
+          "/ietf-hardware:hardware/component\
+          \[name='HundredGigE0/0/1']",
+        "ietf-power-state-capabilities:power-state-capabilities": {
+          "supported-power-state": [{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-on",
+            "nominal-power": "3000",
+            "max-power": "4000"
+          },{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-sleep",
+            "nominal-power": "1000",
+            "max-power": "2000"
+          }]
+        }
+      }]
+    }]
+  }
+}
+</pre><a href="#appendix-A.1-3" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.1-4">The long "node-selector" line is wrapped using the "\\" line-folding
+strategy of <span>[<a href="#RFC8792" class="cite xref">RFC8792</a>]</span>.<a href="#appendix-A.1-4" class="pilcrow">¶</a></p>
+<p id="appendix-A.1-5">Power values are reported in milliwatts. The derived Power Savings
+Potential of the sleep state is 3 - 1 = 2 W. This is a planning-time
+estimate; the operational, load-dependent value is out of scope (see
+<a href="#op" class="auto internal xref">Section 6</a>).<a href="#appendix-A.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="example-linecard">
+<section id="appendix-A.2">
+        <h3 id="name-line-card-power-capability-">
+<a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-line-card-power-capability-" class="section-name selfRef">Line Card Power Capability Example</a>
+        </h3>
+<p id="appendix-A.2-1">The following instance data shows the Power State capabilities of two
+Components of the same Device: a line card, "linecard-3", and a fabric
+module, "fabric-0". Each Component is a separate <code>per-node-capabilities</code>
+entry, selected by its own <code>node-selector</code>. The line card supports all
+three IEEE 1621 Power States reused from
+<span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, and this example also shows
+their <code>max-power</code> and transition times. In <code>power-state-on</code> ("full power
+on") it draws a nominal 200 W, with a rated <code>max-power</code> of 240 W; in
+<code>power-state-sleep</code> ("low-power state") it draws a nominal 15 W
+(<code>max-power</code> 25 W) and, relative to <code>power-state-on</code>, takes a typical
+300 ms (up to 600 ms) to enter and a typical 800 ms (up to 2 s) to exit.
+In power-state-off it draws no Power, and returning to power-state-on,
+which requires booting the line card, takes a typical 2 minutes; these
+values are illustrative. The fabric module advertises power-state-on and
+power-state-sleep, drawing a nominal 120 W (<code>max-power</code> 150 W) when on
+and a nominal 10 W (<code>max-power</code> 20 W) in the low-power state. The same
+encoding, wrapped in an <code>instance-data-set</code> per <span>[<a href="#RFC9195" class="cite xref">RFC9195</a>]</span>, could be
+shipped by the vendor before deployment.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+<div class="breakable lang-json sourcecode" id="appendix-A.2-2">
+<pre>
+{
+  "ietf-system-capabilities:system-capabilities": {
+    "datastore-capabilities": [{
+      "datastore": "ietf-datastores:operational",
+      "per-node-capabilities": [{
+        "node-selector":
+          "/ietf-hardware:hardware/component[name='linecard-3']",
+        "ietf-power-state-capabilities:power-state-capabilities": {
+          "supported-power-state": [{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-on",
+            "nominal-power": "200000",
+            "max-power": "240000"
+          },{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-sleep",
+            "nominal-power": "15000",
+            "max-power": "25000",
+            "typical-exit-time": 800,
+            "max-exit-time": 2000,
+            "typical-entry-time": 300,
+            "max-entry-time": 600
+          },{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-off",
+            "nominal-power": "0",
+            "typical-exit-time": 120000
+          }]
+        }
+      },{
+        "node-selector":
+          "/ietf-hardware:hardware/component[name='fabric-0']",
+        "ietf-power-state-capabilities:power-state-capabilities": {
+          "supported-power-state": [{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-on",
+            "nominal-power": "120000",
+            "max-power": "150000"
+          },{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-sleep",
+            "nominal-power": "10000",
+            "max-power": "20000"
+          }]
+        }
+      }]
+    }]
+  }
+}
+</pre><a href="#appendix-A.2-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.2-3">From these values, the Power Savings Potential of the sleep state
+(<code>power-state-sleep</code>) is derived by subtraction: 200 - 15 = 185 W,
+consistent with the Power Savings Potential convention of
+<span>[<a href="#I-D.many-teas-power-steering" class="cite xref">I-D.many-teas-power-steering</a>]</span>. This is a planning-time estimate; the
+operational, load-dependent value is out of scope (see <a href="#op" class="auto internal xref">Section 6</a>). For
+completeness, the current Power State and the measured, load- and
+temperature-dependent Power of the same line card are reported
+separately by <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, in the
+energy-object bound to this Component through source-component-id: its
+power-state/oper leaf gives the current Power State, and its net Power,
+power/received/instantaneous-power minus
+power/provided/instantaneous-power, gives the actual Power in operation.
+That value includes the Power of the transceivers that the line card
+contains; to compare it with the 200 W advertised here, the values
+advertised by those transceivers are added to the 200 W (see <a href="#op" class="auto internal xref">Section 6</a>).<a href="#appendix-A.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="example-serdes">
+<section id="appendix-A.3">
+        <h3 id="name-serdes-and-the-functional-e">
+<a href="#appendix-A.3" class="section-number selfRef">A.3. </a><a href="#name-serdes-and-the-functional-e" class="section-name selfRef">SerDes and the Functional Enablement Relationship</a>
+        </h3>
+<p id="appendix-A.3-1">A SerDes (serializer/deserializer) is the mixed-signal circuitry that
+converts between the Device's parallel datapath and the serial signals
+carried on the wire or fibre. Each serial path that a SerDes drives is a
+SerDes lane. A port, an optical module or a fabric link is carried over
+one or more SerDes lanes; for example, the link between a line-card ASIC
+and the switching fabric is typically carried over several SerDes lanes.
+One SerDes usually drives the SerDes lanes of several ports, and it can
+enter a low-power state only when none of those SerDes lanes is in use,
+that is, when none of the ports carried over them is in use. That
+condition is a dependency between Components, which this document does
+not model (<a href="#model" class="auto internal xref">Section 5</a>); it is expressed by the Functional Enablement
+Relationship of <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, with its
+enabling and enabled-by identities.<a href="#appendix-A.3-1" class="pilcrow">¶</a></p>
+<p id="appendix-A.3-2">First, this document advertises that the SerDes Component supports a
+low-power Power State:<a href="#appendix-A.3-2" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A.3-3">
+<pre>
+{
+  "ietf-system-capabilities:system-capabilities": {
+    "datastore-capabilities": [{
+      "datastore": "ietf-datastores:operational",
+      "per-node-capabilities": [{
+        "node-selector":
+          "/ietf-hardware:hardware/component[name='serdes-0']",
+        "ietf-power-state-capabilities:power-state-capabilities": {
+          "supported-power-state": [{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-on",
+            "nominal-power": "5000",
+            "max-power": "6000"
+          },{
+            "power-state":
+              "ietf-power-and-energy-types:power-state-sleep",
+            "nominal-power": "1000",
+            "max-power": "1000",
+            "typical-exit-time": 50,
+            "max-exit-time": 200
+          }]
+        }
+      }]
+    }]
+  }
+}
+</pre><a href="#appendix-A.3-3" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.3-4">Second, the Power and Energy YANG module records that the SerDes is
+enabling the two ports carried over its SerDes lanes, so each must be
+idle before the SerDes can enter its low-power state:<a href="#appendix-A.3-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A.3-5">
+<pre>
+{
+  "ietf-power-and-energy:energy-objects": {
+    "energy-object": [{
+      "id": "serdes-0",
+      "source-component-id": "serdes-0",
+      "relationship": [{
+        "type": "ietf-power-and-energy-types:enabling",
+        "peer": [
+          { "id": "port-0/0" },
+          { "id": "port-0/1" }
+        ]
+      }]
+    }]
+  }
+}
+</pre><a href="#appendix-A.3-5" class="pilcrow">¶</a>
+</div>
+<p id="appendix-A.3-6">A Consumer combines the two: this document shows that serdes-0 can enter
+a low-power state, and the Power and Energy model shows that it is
+enabling port-0/0 and port-0/1. The SerDes may therefore be placed in
+its low-power state only when both ports are themselves idle. The
+capability stays in this document and the cross-Component dependency
+stays in the Power and Energy model, consistent with the narrow scope of
+this document.<a href="#appendix-A.3-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="changes">
+<section id="appendix-B">
+      <h2 id="name-changes">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-changes" class="section-name selfRef">Changes</a>
+      </h2>
+<p id="appendix-B-1">Note to the RFC Editor: please remove this appendix before publication.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<div id="changes-individual">
+<section id="appendix-B.1">
+        <h3 id="name-draft-claise-green-capabili">
+<a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-draft-claise-green-capabili" class="section-name selfRef">draft-claise-green-capability-discovery</a>
+        </h3>
+<div id="changes-00-to-01">
+<section id="appendix-B.1.1">
+          <h4 id="name-changes-from-00-to-01">
+<a href="#appendix-B.1.1" class="section-number selfRef">B.1.1. </a><a href="#name-changes-from-00-to-01" class="section-name selfRef">Changes from 00 to 01</a>
+          </h4>
+<ul class="normal">
+<li class="normal" id="appendix-B.1.1-1.1">
+              <p id="appendix-B.1.1-1.1.1">Added the "Applicability" and "Applicability to the GREEN Use Cases"
+  sections, and an "Open Issues" section.<a href="#appendix-B.1.1-1.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.1-1.2">
+              <p id="appendix-B.1.1-1.2.1">Two examples: an interface and a line card.<a href="#appendix-B.1.1-1.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.1-1.3">
+              <p id="appendix-B.1.1-1.3.1">Added four per-power-state transition-time leaves (typical-exit-time,
+  max-exit-time, typical-entry-time, and max-entry-time), typed by a new
+  transition-time-ms typedef.<a href="#appendix-B.1.1-1.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.1-1.4">
+              <p id="appendix-B.1.1-1.4.1">Removed the unit-multiplier leaf and the multiplier-based scaling;
+  nominal-power and max-power are now expressed directly in Watts, to
+  align with <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>, which removed the
+  multiplier identities.<a href="#appendix-B.1.1-1.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.1-1.5">
+              <p id="appendix-B.1.1-1.5.1">Corrected the reference to the operational power state leaf of
+  <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span> from power/oper to
+  power-state/oper.<a href="#appendix-B.1.1-1.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.1-1.6">
+              <p id="appendix-B.1.1-1.6.1">Distinguished nominal-power (the expected operating draw) from
+  max-power (the rated per-state ceiling, the per-state counterpart of
+  nameplate power), and clarified that the model is operational state
+  (config false).<a href="#appendix-B.1.1-1.6.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+</section>
+</div>
+<div id="changes-01-to-02">
+<section id="appendix-B.1.2">
+          <h4 id="name-changes-from-01-to-02">
+<a href="#appendix-B.1.2" class="section-number selfRef">B.1.2. </a><a href="#name-changes-from-01-to-02" class="section-name selfRef">Changes from 01 to 02</a>
+          </h4>
+<ul class="normal">
+<li class="normal" id="appendix-B.1.2-1.1">
+              <p id="appendix-B.1.2-1.1.1">Refined the nameplate power and max-power definitions (Terminology
+  and the YANG module): both are rated continuous ceilings, not an
+  expected operating value and not a transient or inrush peak, and
+  max-power is the per-power-state counterpart of nameplate power.
+  Bumped the YANG module revision to 2026-09-22.<a href="#appendix-B.1.2-1.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.2-1.2">
+              <p id="appendix-B.1.2-1.2.1">Clarified that the RFC 9196 "node" is a data node, and that each
+  per-node-capabilities entry is bound to one hardware component through
+  its node-selector.<a href="#appendix-B.1.2-1.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.2-1.3">
+              <p id="appendix-B.1.2-1.3.1">Extended the line card example to two components, a line card and a
+  fabric module, showing one per-node-capabilities entry per component.<a href="#appendix-B.1.2-1.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.2-1.4">
+              <p id="appendix-B.1.2-1.4.1">Made explicit that a component is "sleep-capable" (power-saving
+  capable) when it advertises a low-power power state, as a derived
+  property rather than a separate capability flag.<a href="#appendix-B.1.2-1.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.2-1.5">
+              <p id="appendix-B.1.2-1.5.1">Noted that transition times are relative to power-state-on, and that
+  direct transitions between two low-power states are not modeled.<a href="#appendix-B.1.2-1.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.2-1.6">
+              <p id="appendix-B.1.2-1.6.1">Stated explicitly in Operational Considerations that peak or inrush
+  (transient) power and power-supply capabilities are not modeled, and
+  that a power supply's own power is reported by the GREEN Power and
+  Energy model.<a href="#appendix-B.1.2-1.6.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.2-1.7">
+              <p id="appendix-B.1.2-1.7.1">Added Operational Considerations guidance to compare max-exit-time
+  against the applicable restoration or latency threshold, not only
+  weigh energy saving, when selecting a low-power state.<a href="#appendix-B.1.2-1.7.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+</section>
+</div>
+<div id="changes-02-to-03">
+<section id="appendix-B.1.3">
+          <h4 id="name-changes-from-02-to-03">
+<a href="#appendix-B.1.3" class="section-number selfRef">B.1.3. </a><a href="#name-changes-from-02-to-03" class="section-name selfRef">Changes from 02 to 03</a>
+          </h4>
+<ul class="normal">
+<li class="normal" id="appendix-B.1.3-1.1">
+              <p id="appendix-B.1.3-1.1.1">Noted in the Introduction that on high-speed platforms the pluggable
+  optics can draw more power than the forwarding ASIC.<a href="#appendix-B.1.3-1.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.2">
+              <p id="appendix-B.1.3-1.2.1">Added a definition of "consumer" in Terminology.<a href="#appendix-B.1.3-1.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.3">
+              <p id="appendix-B.1.3-1.3.1">Trimmed Operational Considerations to operational guidance, moving
+  the meaning of the nominal-power and max-power values, and the
+  transition scope, into the model section.<a href="#appendix-B.1.3-1.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.4">
+              <p id="appendix-B.1.3-1.4.1">Added a Design Overview subsection, Identical Components Repeat Their
+  Capabilities.<a href="#appendix-B.1.3-1.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.5">
+              <p id="appendix-B.1.3-1.5.1">Added, in Relationship to Other Work, that cross-component
+  dependencies such as a SerDes are carried by the enabling and
+  enabled-by relationships of <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>.<a href="#appendix-B.1.3-1.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.6">
+              <p id="appendix-B.1.3-1.6.1">Added a SerDes example in <a href="#example-serdes" class="auto internal xref">Appendix A.3</a>.<a href="#appendix-B.1.3-1.6.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.7">
+              <p id="appendix-B.1.3-1.7.1">Noted in the Interface example that the port and its pluggable
+  transceiver are treated as one component.<a href="#appendix-B.1.3-1.7.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.8">
+              <p id="appendix-B.1.3-1.8.1">Stated in the Introduction that cross-layer coordination of
+  energy-saving actions is out of scope.<a href="#appendix-B.1.3-1.8.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.9">
+              <p id="appendix-B.1.3-1.9.1">Clarified that a capability entry applies only to the component it
+  names, that an instance data file should identify the platform and
+  software release it applies to, and that being capable of a low-power
+  state does not make a component eligible to enter it.<a href="#appendix-B.1.3-1.9.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.10">
+              <p id="appendix-B.1.3-1.10.1">Clarified that a system-wide entry applies to each component without
+  a per-component entry (module revision 2026-10-26).<a href="#appendix-B.1.3-1.10.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.3-1.11">
+              <p id="appendix-B.1.3-1.11.1">Removed the Open Issues on the system-wide augmentation and on
+  optional transition durations.<a href="#appendix-B.1.3-1.11.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+</section>
+</div>
+<div id="changes-03-to-04">
+<section id="appendix-B.1.4">
+          <h4 id="name-changes-from-03-to-04">
+<a href="#appendix-B.1.4" class="section-number selfRef">B.1.4. </a><a href="#name-changes-from-03-to-04" class="section-name selfRef">Changes from 03 to 04</a>
+          </h4>
+<ul class="normal">
+<li class="normal" id="appendix-B.1.4-1.1">
+              <p id="appendix-B.1.4-1.1.1">Aligned with version -05 of <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>:
+  power state set names follow its power-state identity hierarchy; the
+  measured power to compare with the advertised values is the net power,
+  instantaneous-power-received minus instantaneous-power-provided, which
+  also grounds the rule that a component advertises its own values only;
+  and the enabling and enabled-by identities are referred to as the
+  functional enablement relationship.<a href="#appendix-B.1.4-1.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.4-1.2">
+              <p id="appendix-B.1.4-1.2.1">Added the off state to the line card example (<a href="#example-linecard" class="auto internal xref">Appendix A.2</a>).<a href="#appendix-B.1.4-1.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.4-1.3">
+              <p id="appendix-B.1.4-1.3.1">Noted that a component is expected to support an on state and an off
+  state <span>[<a href="#I-D.ietf-green-framework" class="cite xref">I-D.ietf-green-framework</a>]</span>.<a href="#appendix-B.1.4-1.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.4-1.4">
+              <p id="appendix-B.1.4-1.4.1">Added an open issue on hardware limits on power state transitions,
+  such as a minimum residency time or a limit on power cycling.<a href="#appendix-B.1.4-1.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.4-1.5">
+              <p id="appendix-B.1.4-1.5.1">Solved the open issue on the nameplate power definition.<a href="#appendix-B.1.4-1.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.4-1.6">
+              <p id="appendix-B.1.4-1.6.1">Added an open issue on the millisecond resolution of transition
+  times.<a href="#appendix-B.1.4-1.6.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.4-1.7">
+              <p id="appendix-B.1.4-1.7.1">Clarified, in the Introduction and the Terminology, that the admin
+  leaf is configured by an operator and the oper leaf is reported by the
+  device.<a href="#appendix-B.1.4-1.7.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.4-1.8">
+              <p id="appendix-B.1.4-1.8.1">Added CODE BEGINS/CODE ENDS around the YANG module.<a href="#appendix-B.1.4-1.8.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+</section>
+</div>
+<div id="changes-04-to-05">
+<section id="appendix-B.1.5">
+          <h4 id="name-changes-from-04-to-05">
+<a href="#appendix-B.1.5" class="section-number selfRef">B.1.5. </a><a href="#name-changes-from-04-to-05" class="section-name selfRef">Changes from 04 to 05</a>
+          </h4>
+<ul class="normal">
+<li class="normal" id="appendix-B.1.5-1.1">
+              <p id="appendix-B.1.5-1.1.1">Removed the open issue on the millisecond resolution of transition
+  times.<a href="#appendix-B.1.5-1.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.5-1.2">
+              <p id="appendix-B.1.5-1.2.1">Added a YANG semantic version (0.1.0) to the YANG module, per
+  <span>[<a href="#I-D.ietf-netmod-yang-semver" class="cite xref">I-D.ietf-netmod-yang-semver</a>]</span> (module revision 2026-11-23).<a href="#appendix-B.1.5-1.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.5-1.3">
+              <p id="appendix-B.1.5-1.3.1">Aligned the Security Considerations with the template of <span>[<a href="#RFC9907" class="cite xref">RFC9907</a>]</span>
+  and https://wiki.ietf.org/group/ops/yang-doctors-review.<a href="#appendix-B.1.5-1.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.5-1.4">
+              <p id="appendix-B.1.5-1.4.1">Aligned the description of typical-exit-time with the other
+  transition times.<a href="#appendix-B.1.5-1.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.5-1.5">
+              <p id="appendix-B.1.5-1.5.1">Added a definition of capability to the Terminology, distinct from an
+  entitlement or license grant (IVY WG).<a href="#appendix-B.1.5-1.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.1.5-1.6">
+              <p id="appendix-B.1.5-1.6.1">Added the supported-power-cap container: the range of power cap
+  limits that a component accepts.<a href="#appendix-B.1.5-1.6.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+</section>
+</div>
+</section>
+</div>
+<div id="changes-wg">
+<section id="appendix-B.2">
+        <h3 id="name-draft-ietf-green-capability">
+<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-draft-ietf-green-capability" class="section-name selfRef">draft-ietf-green-capability-discovery</a>
+        </h3>
+<p id="appendix-B.2-1">draft-ietf-green-capability-discovery-00 is identical to
+draft-claise-green-capability-discovery-05, renamed after the Working
+Group adoption.<a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
+<div id="changes-wg-00-to-01">
+<section id="appendix-B.2.1">
+          <h4 id="name-changes-from-00-to-01-2">
+<a href="#appendix-B.2.1" class="section-number selfRef">B.2.1. </a><a href="#name-changes-from-00-to-01-2" class="section-name selfRef">Changes from 00 to 01</a>
+          </h4>
+<ul class="normal">
+<li class="normal" id="appendix-B.2.1-1.1">
+              <p id="appendix-B.2.1-1.1.1">Changed nominal-power and max-power to milliwatts (uint64), aligned
+  with nameplate-power.<a href="#appendix-B.2.1-1.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.2">
+              <p id="appendix-B.2.1-1.2.1">Imported the power-state identities from the
+  ietf-power-and-energy-types module.<a href="#appendix-B.2.1-1.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.3">
+              <p id="appendix-B.2.1-1.3.1">Stated why the advertised values exclude contained components, in
+  contrast with the containment convention of
+  <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>.<a href="#appendix-B.2.1-1.3.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.4">
+              <p id="appendix-B.2.1-1.4.1">Stated in the nominal-power and max-power descriptions that they
+  exclude the Power of child components.<a href="#appendix-B.2.1-1.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.5">
+              <p id="appendix-B.2.1-1.5.1">supported-power-cap: a limit applies to the power that the component
+  receives, including the components that it contains, as for the Power
+  Cap of <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span>.<a href="#appendix-B.2.1-1.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.6">
+              <p id="appendix-B.2.1-1.6.1">Relationship with nameplate-power: removed "upper Power limit"; the
+  comparison does not apply to a component that provides power, such as
+  a power supply.<a href="#appendix-B.2.1-1.6.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.7">
+              <p id="appendix-B.2.1-1.7.1">Operational Considerations and the line card example: comparison with
+  the measured values of <span>[<a href="#I-D.ietf-green-power-and-energy-yang" class="cite xref">I-D.ietf-green-power-and-energy-yang</a>]</span> under
+  its containment convention, with its new leaf names.<a href="#appendix-B.2.1-1.7.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.8">
+              <p id="appendix-B.2.1-1.8.1">Removed the on and off state expectation of
+  <span>[<a href="#I-D.ietf-green-framework" class="cite xref">I-D.ietf-green-framework</a>]</span>: a component lists only the power states
+  that it supports.<a href="#appendix-B.2.1-1.8.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.9">
+              <p id="appendix-B.2.1-1.9.1">Stated that the ordering and legality of transitions between power
+  states are out of scope, and that a consumer must not derive a direct
+  transition between two low-power states from the advertised transition
+  times.<a href="#appendix-B.2.1-1.9.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.10">
+              <p id="appendix-B.2.1-1.10.1">Clarified that, on a modular device, the advertised capabilities
+  change with the installed components.<a href="#appendix-B.2.1-1.10.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.11">
+              <p id="appendix-B.2.1-1.11.1">Operational Considerations: on a modular device, a consumer reads the
+  per-component capabilities again when the hardware inventory changes.<a href="#appendix-B.2.1-1.11.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.12">
+              <p id="appendix-B.2.1-1.12.1">Security Considerations: the advertised transition times help detect
+  power state change requests that arrive faster than a component can
+  complete a transition.<a href="#appendix-B.2.1-1.12.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.13">
+              <p id="appendix-B.2.1-1.13.1">Added an open issue on Power State Set membership.<a href="#appendix-B.2.1-1.13.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.14">
+              <p id="appendix-B.2.1-1.14.1">Removed the open issue on direct transitions between low-power
+  states: transition times relative to power-state-on are sufficient.<a href="#appendix-B.2.1-1.14.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.15">
+              <p id="appendix-B.2.1-1.15.1">Removed the open issue on hardware limits on power state transitions.<a href="#appendix-B.2.1-1.15.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.16">
+              <p id="appendix-B.2.1-1.16.1">Module descriptions: the power-state-capabilities containers and
+  grouping also cover the range of Power Cap limits.<a href="#appendix-B.2.1-1.16.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="appendix-B.2.1-1.17">
+              <p id="appendix-B.2.1-1.17.1">Added the Implementation Status section.<a href="#appendix-B.2.1-1.17.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+</section>
+</div>
+</section>
+</div>
+</section>
+</div>
+<div id="authors-addresses">
+<section id="appendix-C">
+      <h2 id="name-authors-addresses">
+<a href="#name-authors-addresses" class="section-name selfRef">Authors' Addresses</a>
+      </h2>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Benoit Claise</span></div>
+<div dir="auto" class="left"><span class="org">Everything OPS &amp; Arrcus</span></div>
+<div dir="auto" class="left"><span class="country-name">Belgium</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:benoit@everything-ops.net" class="email">benoit@everything-ops.net</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Nils Warnke</span></div>
+<div dir="auto" class="left"><span class="org">Deutsche Telekom</span></div>
+<div dir="auto" class="left"><span class="country-name">Germany</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:Nils.Warnke@telekom.de" class="email">Nils.Warnke@telekom.de</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Reshad Rahman</span></div>
+<div dir="auto" class="left"><span class="org">Equinix</span></div>
+<div dir="auto" class="left"><span class="country-name">Canada</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:reshad@yahoo.com" class="email">reshad@yahoo.com</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Gen Chen</span></div>
+<div dir="auto" class="left"><span class="org">Huawei</span></div>
+<div dir="auto" class="left"><span class="country-name">China</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:chengen@huawei.com" class="email">chengen@huawei.com</a>
+</div>
+</address>
+<address class="vcard">
+        <div dir="auto" class="left"><span class="fn nameRole">Gary Woodward</span></div>
+<div dir="auto" class="left"><span class="org">Virgin Media O2</span></div>
+<div dir="auto" class="left"><span class="country-name">United Kingdom</span></div>
+<div class="email">
+<span>Email:</span>
+<a href="mailto:gary.woodward1@virginmediao2.co.uk" class="email">gary.woodward1@virginmediao2.co.uk</a>
+</div>
+</address>
+</section>
+</div>
+<script>const toc = document.getElementById("toc");
+toc.querySelector("h2").addEventListener("click", e => {
+  toc.classList.toggle("active");
+});
+toc.querySelector("nav").addEventListener("click", e => {
+  toc.classList.remove("active");
+});
+</script>
+</body>
+</html>
