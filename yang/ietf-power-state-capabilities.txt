@@ -1,0 +1,29 @@
+module: ietf-power-state-capabilities
+
+  augment /sysc:system-capabilities:
+    +--ro power-state-capabilities
+       +--ro supported-power-state* [power-state]
+       |  +--ro power-state           identityref
+       |  +--ro nominal-power?        uint64
+       |  +--ro max-power?            uint64
+       |  +--ro typical-exit-time?    transition-time-ms
+       |  +--ro max-exit-time?        transition-time-ms
+       |  +--ro typical-entry-time?   transition-time-ms
+       |  +--ro max-entry-time?       transition-time-ms
+       +--ro supported-power-cap
+          +--ro min-limit?   uint64
+          +--ro max-limit?   uint64
+  augment /sysc:system-capabilities/sysc:datastore-capabilities
+            /sysc:per-node-capabilities:
+    +--ro power-state-capabilities
+       +--ro supported-power-state* [power-state]
+       |  +--ro power-state           identityref
+       |  +--ro nominal-power?        uint64
+       |  +--ro max-power?            uint64
+       |  +--ro typical-exit-time?    transition-time-ms
+       |  +--ro max-exit-time?        transition-time-ms
+       |  +--ro typical-entry-time?   transition-time-ms
+       |  +--ro max-entry-time?       transition-time-ms
+       +--ro supported-power-cap
+          +--ro min-limit?   uint64
+          +--ro max-limit?   uint64
