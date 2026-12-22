@@ -1,0 +1,111 @@
+{
+  "magic": "E!vIA5L86J2I",
+  "timestamp": "2026-12-22T06:21:23.336192+00:00",
+  "repo": "ietf-wg-green/draft-ietf-green-capability-discovery",
+  "labels": [
+    {
+      "name": "bug",
+      "description": "Something isn't working",
+      "color": "d73a4a"
+    },
+    {
+      "name": "documentation",
+      "description": "Improvements or additions to documentation",
+      "color": "0075ca"
+    },
+    {
+      "name": "duplicate",
+      "description": "This issue or pull request already exists",
+      "color": "cfd3d7"
+    },
+    {
+      "name": "enhancement",
+      "description": "New feature or request",
+      "color": "a2eeef"
+    },
+    {
+      "name": "good first issue",
+      "description": "Good for newcomers",
+      "color": "7057ff"
+    },
+    {
+      "name": "help wanted",
+      "description": "Extra attention is needed",
+      "color": "008672"
+    },
+    {
+      "name": "invalid",
+      "description": "This doesn't seem right",
+      "color": "e4e669"
+    },
+    {
+      "name": "question",
+      "description": "Further information is requested",
+      "color": "d876e3"
+    },
+    {
+      "name": "wontfix",
+      "description": "This will not be worked on",
+      "color": "ffffff"
+    }
+  ],
+  "issues": [],
+  "pulls": [
+    {
+      "number": 1,
+      "id": "PR_kwDOWVuOGc8AAAABYpqhKw",
+      "title": "Import draft-ietf-green-capability-discovery-01",
+      "url": "https://github.com/ietf-wg-green/draft-ietf-green-capability-discovery/pull/1",
+      "state": "MERGED",
+      "author": "bclaise",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "XML source of draft-ietf-green-capability-discovery-01 as posted on 2026-12-21, and the YANG module ietf-power-state-capabilities@2026-12-11 that it contains.",
+      "createdAt": "2026-12-21T09:46:00Z",
+      "updatedAt": "2026-12-21T09:47:11Z",
+      "baseRepository": "ietf-wg-green/draft-ietf-green-capability-discovery",
+      "baseRefName": "main",
+      "baseRefOid": "e09aa5cebe209324f513124c097add468679c6c3",
+      "headRepository": "ietf-wg-green/draft-ietf-green-capability-discovery",
+      "headRefName": "draft-01",
+      "headRefOid": "42db66f93ece07400bbb2dfa0288323cf5580cfb",
+      "closedAt": "2026-12-21T09:47:11Z",
+      "mergedAt": "2026-12-21T09:47:11Z",
+      "mergedBy": "bclaise",
+      "mergeCommit": {
+        "oid": "ff27960c954fd1cfcd141d966fab27cdcc62145c"
+      },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 2,
+      "id": "PR_kwDOWVuOGc8AAAABYp4xUA",
+      "title": "Draft 01",
+      "url": "https://github.com/ietf-wg-green/draft-ietf-green-capability-discovery/pull/2",
+      "state": "MERGED",
+      "author": "bclaise",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Sets up this repository like green-design-work, starting from draft-ietf-green-capability-discovery-01 as posted on 2026-12-21.\r\n\r\n- draft-ietf-green-capability-discovery.md: the kramdown-rfc source, converted from the posted -01 XML. Rendered through kramdown-rfc and xml2rfc, the body text is identical to the posted -01; only the generated parts differ (the About This Document note, and the references grouped under one References section).\r\n- yang/: the YANG module and its tree diagram, included in the draft.\r\n- The i-d-template setup: Makefile, README, CONTRIBUTING, LICENSE, CODEOWNERS, and the GitHub workflows that build the Editor's Copy, publish tagged versions to the Datatracker, and archive issues.",
+      "createdAt": "2026-12-21T10:00:43Z",
+      "updatedAt": "2026-12-21T10:13:27Z",
+      "baseRepository": "ietf-wg-green/draft-ietf-green-capability-discovery",
+      "baseRefName": "main",
+      "baseRefOid": "ff27960c954fd1cfcd141d966fab27cdcc62145c",
+      "headRepository": "ietf-wg-green/draft-ietf-green-capability-discovery",
+      "headRefName": "draft-01",
+      "headRefOid": "1ce8f6f9c2a8ad981d4402e4b2b4e43207a1c620",
+      "closedAt": "2026-12-21T10:10:03Z",
+      "mergedAt": "2026-12-21T10:10:03Z",
+      "mergedBy": "bclaise",
+      "mergeCommit": {
+        "oid": "7299927b07267018c06e81be8671d25b7765374e"
+      },
+      "comments": [],
+      "reviews": []
+    }
+  ]
+}
