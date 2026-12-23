@@ -86,8 +86,8 @@ informative:
   I-D.ietf-green-use-cases:
   I-D.opsawg-poweff:
   I-D.ietf-netconf-yp-transport-capabilities:
-  I-D.many-teas-power-steering:
-  I-D.many-lsr-power-group:
+  I-D.ietf-teas-power-steering:
+  I-D.ietf-lsr-pcpps:
 
 --- abstract
 
@@ -150,8 +150,8 @@ is even powered on.
 
 No common capability model exists today, so each Consumer defines the
 pieces it needs. The Power Conserving Path Placement Strategy
-{{I-D.many-teas-power-steering}} and its IS-IS encoding
-{{I-D.many-lsr-power-group}} introduce their own "sleep-capable"
+{{I-D.ietf-teas-power-steering}} and its IS-IS encoding
+{{I-D.ietf-lsr-pcpps}} introduce their own "sleep-capable"
 indication and Power Savings Potential value, defined independently of
 the Power and Energy YANG module. This document defines a single
 capability model, discoverable through the standard system capabilities
@@ -185,7 +185,7 @@ Consumer, defined below, is capitalized for the same reason, to
 distinguish it from a consumer of Energy.
 
 The term "Power Savings Potential (PSP)" is used as defined in
-{{I-D.many-teas-power-steering}}.
+{{I-D.ietf-teas-power-steering}}.
 
 The term Power Cap is used as defined in
 {{I-D.ietf-green-power-and-energy-yang}}, and is capitalized as there.
@@ -254,7 +254,7 @@ Energy modelling:
 Traffic engineering:
 :  A path computation that concentrates traffic in order to idle links
   and the line cards behind them, such as
-  {{I-D.many-teas-power-steering}}, needs the same information as a
+  {{I-D.ietf-teas-power-steering}}, needs the same information as a
   static input. This is one Consumer among several, not the only one.
 
 Cross-checking the control plane:
@@ -547,7 +547,7 @@ both: the Power States a Component supports, from this document, and the
 relationships between Components, from the Power and Energy YANG module.
 {{example-serdes}} gives a worked example.
 
-{{I-D.many-teas-power-steering}} and {{I-D.many-lsr-power-group}} define
+{{I-D.ietf-teas-power-steering}} and {{I-D.ietf-lsr-pcpps}} define
 a Power Conserving Path Placement Strategy and its IS-IS encoding, which
 need to know which resources are sleep-capable and their Power Savings
 Potential. With this capability model both become derived facts rather
@@ -568,7 +568,7 @@ carry, for example the Power Savings Potential actually available under
 the current traffic or the sleeping bandwidth of a link, change with
 network conditions and remain theirs to distribute. Because an IGP Link
 State Database tolerates only slowly-changing state, an IGP encoding
-such as {{I-D.many-lsr-power-group}} proposes to carry a static or
+such as {{I-D.ietf-lsr-pcpps}} proposes to carry a static or
 dampened value to avoid churn, while a real-time value is collected via
 telemetry instead. What this document changes is narrower: the static
 foundation those quantities build on, namely which Power States a
@@ -722,8 +722,8 @@ contains advertise with the module defined in this document.
 The dynamic, load-dependent Power Savings Potential that a real-time
 path placement acts upon is out of scope for this static capability
 model. In a distributed path-computation architecture the IGP is the
-channel (e.g., {{I-D.many-teas-power-steering}} /
-{{I-D.many-lsr-power-group}}), but because a Link State Database
+channel (e.g., {{I-D.ietf-teas-power-steering}} /
+{{I-D.ietf-lsr-pcpps}}), but because a Link State Database
 tolerates only slowly-changing state those encodings propose to carry a
 static or dampened value rather than the real-time one; a controller in
 a centralized architecture can instead collect the real-time value via
@@ -810,7 +810,7 @@ power-state-capabilities:
   repeated forced wake-up would cause the greatest Energy or thrashing
   amplification, or whose sleeping would most usefully be prevented to
   degrade capacity. This is the same exposure noted for the
-  corresponding routing advertisements in {{I-D.many-lsr-power-group}}.
+  corresponding routing advertisements in {{I-D.ietf-lsr-pcpps}}.
 
 max-exit-time, and the other transition times:
 :  where advertised, they reveal how long each Component takes to return
@@ -879,7 +879,7 @@ form factor (Quad Small Form-factor Pluggable, 28 Gb/s per lane),
 reported as a per-Component capability against the operational state
 datastore. It shows that the model applies at the interface level, the
 granularity that a traffic-engineering Consumer such as
-{{I-D.many-teas-power-steering}} cares about. For simplicity, this
+{{I-D.ietf-teas-power-steering}} cares about. For simplicity, this
 example assumes that the inventory represents the port and its pluggable
 transceiver module as a single Component, so the Power reported is that
 of the port with its module. Where the transceiver is a separate
@@ -1007,7 +1007,7 @@ shipped by the vendor before deployment.
 From these values, the Power Savings Potential of the sleep state
 (`power-state-sleep`) is derived by subtraction: 200 - 15 = 185 W,
 consistent with the Power Savings Potential convention of
-{{I-D.many-teas-power-steering}}. This is a planning-time estimate; the
+{{I-D.ietf-teas-power-steering}}. This is a planning-time estimate; the
 operational, load-dependent value is out of scope (see {{op}}). For
 completeness, the current Power State and the measured, load- and
 temperature-dependent Power of the same line card are reported
