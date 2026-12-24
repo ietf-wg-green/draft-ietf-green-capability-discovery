@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-22T06:21:23.336192+00:00",
+  "timestamp": "2026-12-24T05:43:38.798165+00:00",
   "repo": "ietf-wg-green/draft-ietf-green-capability-discovery",
   "labels": [
     {
@@ -104,6 +104,32 @@
       "mergeCommit": {
         "oid": "7299927b07267018c06e81be8671d25b7765374e"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 3,
+      "id": "PR_kwDOWVuOGc8AAAABZexgxQ",
+      "title": "Update references to the adopted TEAS and LSR drafts",
+      "url": "https://github.com/ietf-wg-green/draft-ietf-green-capability-discovery/pull/3",
+      "state": "OPEN",
+      "author": "bclaise",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "draft-many-teas-power-steering was replaced by draft-ietf-teas-power-steering, and draft-many-lsr-power-group by draft-ietf-lsr-pcpps. Both are the same documents under their Working Group names. The posted -01 still cites the old names (12 citations and 2 references).",
+      "createdAt": "2026-12-23T14:53:47Z",
+      "updatedAt": "2026-12-23T14:53:47Z",
+      "baseRepository": "ietf-wg-green/draft-ietf-green-capability-discovery",
+      "baseRefName": "main",
+      "baseRefOid": "7299927b07267018c06e81be8671d25b7765374e",
+      "headRepository": "ietf-wg-green/draft-ietf-green-capability-discovery",
+      "headRefName": "update-routing-draft-references",
+      "headRefOid": "b947984f6c74018ce75438323b4f0d04472d1713",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }
